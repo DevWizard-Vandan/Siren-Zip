@@ -1392,19 +1392,54 @@ def launch_player_app(
     window.raise_()
     window.activateWindow()
 
-    # Force Windows OS to bring GUI window to foreground over PowerShell/VS Code
+    # Force Windows OS to bring GUI window to foreground and flash taskbar
     try:
         import ctypes
+        import ctypes.wintypes
+
         hwnd = int(window.winId())
         user32 = ctypes.windll.user32
+
+        # Allow any process to set foreground
         user32.AllowSetForegroundWindow(-1)
-        user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x0001 | 0x0002)
-        user32.SetWindowPos(hwnd, -2, 0, 0, 0, 0, 0x0001 | 0x0002)
+
+        # SW_SHOW (5) — activates the window and displays it in current size/position
+        SW_SHOW = 5
+        user32.ShowWindow(hwnd, SW_SHOW)
+
+        # Bring above all other windows, then restore normal z-order
+        HWND_TOPMOST    = ctypes.wintypes.HWND(-1)
+        HWND_NOTOPMOST  = ctypes.wintypes.HWND(-2)
+        SWP_NOMOVE      = 0x0002
+        SWP_NOSIZE      = 0x0001
+        user32.SetWindowPos(hwnd, HWND_TOPMOST,    0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE)
+        user32.SetWindowPos(hwnd, HWND_NOTOPMOST,  0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE)
         user32.SetForegroundWindow(hwnd)
+
+        # Flash the taskbar button so the user notices if the window is behind something
+        class FLASHWINFO(ctypes.Structure):
+            _fields_ = [
+                ("cbSize",    ctypes.c_uint),
+                ("hwnd",      ctypes.wintypes.HWND),
+                ("dwFlags",   ctypes.c_uint),
+                ("uCount",    ctypes.c_uint),
+                ("dwTimeout", ctypes.c_uint),
+            ]
+        FLASHW_ALL       = 0x00000003
+        FLASHW_TIMERNOFG = 0x0000000C
+        fi = FLASHWINFO(
+            cbSize=ctypes.sizeof(FLASHWINFO),
+            hwnd=hwnd,
+            dwFlags=FLASHW_ALL | FLASHW_TIMERNOFG,
+            uCount=5,
+            dwTimeout=0,
+        )
+        user32.FlashWindowEx(ctypes.byref(fi))
+
     except Exception:
         pass
 
-    print("🎬 Siren-VLC Media Player running on screen. Close window to exit.", flush=True)
+    print("🎬 Siren-VLC Media Player is now running. Close window to exit.", flush=True)
     # Asynchronously pre-warm CUDA in background so UI opens in < 200 ms with zero freeze
     threading.Thread(target=_warmup_cuda_background, daemon=True).start()
     app.exec()
