@@ -10,6 +10,7 @@ re-launches itself via pythonw.exe so that:
 from __future__ import annotations
 
 import argparse
+import io
 import os
 import subprocess
 import sys
@@ -19,20 +20,25 @@ def _find_pythonw() -> str:
     """Return path to pythonw.exe adjacent to the current python.exe, or 'pythonw'."""
     python_exe = sys.executable
     base_dir = os.path.dirname(python_exe)
-    # Standard CPython install puts pythonw.exe next to python.exe
     candidate = os.path.join(base_dir, "pythonw.exe")
     if os.path.isfile(candidate):
         return candidate
-    # Fallback: try on PATH
     import shutil
     found = shutil.which("pythonw")
-    return found or python_exe  # absolute last resort: same python (console)
+    return found or python_exe
 
 
 def _is_console_python() -> bool:
     """Return True when running as python.exe (has a console window)."""
     exe = os.path.basename(sys.executable).lower()
     return exe == "python.exe"
+
+
+def _silence_streams() -> None:
+    """Redirect stdout/stderr to devnull so emoji print() calls never crash pythonw."""
+    devnull = open(os.devnull, "w", encoding="utf-8")
+    sys.stdout = devnull
+    sys.stderr = devnull
 
 
 def main() -> None:
@@ -79,6 +85,10 @@ def main() -> None:
         return  # exit the console process immediately
 
     # ── We are already running as pythonw (no console) — launch the GUI directly ──
+    # pythonw has no real stdout/stderr; any print() with non-cp1252 chars will crash.
+    # Silence all output so emoji in main_window.py never cause a UnicodeEncodeError.
+    _silence_streams()
+
     # Ensure root workspace is in sys.path
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
