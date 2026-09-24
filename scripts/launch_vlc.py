@@ -1,63 +1,59 @@
 """Entrypoint to launch the complete Siren-VLC Universal Media Player.
 
-This script detects whether it is running inside a console (python.exe) and, if so,
-re-launches itself via pythonw.exe so that:
-  1. The GUI window is fully detached from PowerShell / cmd.
-  2. Ctrl+C in the terminal does NOT kill the player.
-  3. The window appears in the foreground and stays there.
+Strategy: spawn pythonw.exe as a normal GUI process (no DETACHED_PROCESS flag).
+The parent console exits immediately, so Ctrl+C in the terminal does NOT kill
+the player. The player window is shown in the foreground via Win32 calls.
 """
 
 from __future__ import annotations
 
 import argparse
-import io
 import os
 import subprocess
 import sys
 
 
 def _find_pythonw() -> str:
-    """Return path to pythonw.exe adjacent to the current python.exe, or 'pythonw'."""
-    python_exe = sys.executable
-    base_dir = os.path.dirname(python_exe)
+    """Return path to pythonw.exe adjacent to the current python.exe."""
+    base_dir = os.path.dirname(sys.executable)
     candidate = os.path.join(base_dir, "pythonw.exe")
     if os.path.isfile(candidate):
         return candidate
     import shutil
     found = shutil.which("pythonw")
-    return found or python_exe
+    return found or sys.executable
 
 
 def _is_console_python() -> bool:
     """Return True when running as python.exe (has a console window)."""
-    exe = os.path.basename(sys.executable).lower()
-    return exe == "python.exe"
+    return os.path.basename(sys.executable).lower() == "python.exe"
 
 
-def _silence_streams() -> None:
-    """Redirect stdout/stderr to devnull so emoji print() calls never crash pythonw."""
-    devnull = open(os.devnull, "w", encoding="utf-8")
-    sys.stdout = devnull
-    sys.stderr = devnull
+def _redirect_streams_to_log() -> None:
+    """Redirect stdout/stderr to a log file (pythonw has no console)."""
+    log_path = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "vlc_crash.log")
+    )
+    try:
+        log_file = open(log_path, "w", encoding="utf-8")
+        sys.stdout = log_file
+        sys.stderr = log_file
+        print(f"[Siren-VLC] pythonw started, logging to: {log_path}", flush=True)
+    except Exception:
+        pass  # Can't even open log — silently ignore
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Launch Siren-VLC Media Player.")
-    parser.add_argument(
-        "--file", type=str, default=None,
-        help="Path to .neura container or standard video (.mp4, .mkv)",
-    )
-    parser.add_argument(
-        "--baseline", type=str, default=None,
-        help="Optional path to baseline video for split-screen comparison",
-    )
-    parser.add_argument(
-        "--_relaunched", action="store_true",
-        help=argparse.SUPPRESS,  # internal flag to prevent re-spawn loop
-    )
+    parser.add_argument("--file", type=str, default=None)
+    parser.add_argument("--baseline", type=str, default=None)
+    parser.add_argument("--_relaunched", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
-    # ── Re-launch via pythonw.exe if we're in a console and not already relaunched ──
+    # ── Step 1: If running as python.exe, re-spawn as pythonw.exe ──
+    # pythonw.exe is the Windows GUI host — no console, completely immune to
+    # Ctrl+C from the parent terminal. We do NOT use DETACHED_PROCESS because
+    # that breaks the desktop window station and prevents Qt windows from showing.
     if _is_console_python() and not args._relaunched:
         pythonw = _find_pythonw()
         script = os.path.abspath(__file__)
@@ -67,29 +63,33 @@ def main() -> None:
         if args.baseline:
             cmd += ["--baseline", args.baseline]
 
-        print("[Siren-VLC] Launching in detached window mode ...", flush=True)
-        print(f"   (pythonw: {pythonw})", flush=True)
+        print("[Siren-VLC] Launching GUI player window ...", flush=True)
+        print(f"   Using: {pythonw}", flush=True)
 
-        # DETACHED_PROCESS + CREATE_NEW_PROCESS_GROUP keeps the player alive
-        # even after the terminal closes or Ctrl+C is pressed.
-        DETACHED_PROCESS = 0x00000008
+        # Use STARTUPINFO to hide any incidental console the child might inherit,
+        # but do NOT use DETACHED_PROCESS (breaks Qt window visibility).
+        # CREATE_NEW_PROCESS_GROUP prevents Ctrl+C propagation from parent.
         CREATE_NEW_PROCESS_GROUP = 0x00000200
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 0  # SW_HIDE — hide any console window, not the Qt GUI
+
         subprocess.Popen(
             cmd,
-            creationflags=DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP,
+            creationflags=CREATE_NEW_PROCESS_GROUP,
+            startupinfo=si,
             close_fds=True,
+            stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
-        print("[Siren-VLC] Launched! Check your taskbar or press Alt+Tab.", flush=True)
-        return  # exit the console process immediately
+        print("[Siren-VLC] Player window is opening. Check your taskbar or Alt+Tab.", flush=True)
+        return
 
-    # ── We are already running as pythonw (no console) — launch the GUI directly ──
-    # pythonw has no real stdout/stderr; any print() with non-cp1252 chars will crash.
-    # Silence all output so emoji in main_window.py never cause a UnicodeEncodeError.
-    _silence_streams()
+    # ── Step 2: We ARE pythonw.exe — redirect streams then run the GUI ──
+    _redirect_streams_to_log()
 
-    # Ensure root workspace is in sys.path
+    # Add project root to path
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
     from src.ui.main_window import launch_player_app  # noqa: PLC0415
