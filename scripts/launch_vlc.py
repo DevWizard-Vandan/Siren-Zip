@@ -61,7 +61,7 @@ def main() -> None:
         if args.baseline:
             cmd += ["--baseline", args.baseline]
 
-        print("🚀 Launching Siren-VLC in detached window mode …", flush=True)
+        print("[Siren-VLC] Launching in detached window mode ...", flush=True)
         print(f"   (pythonw: {pythonw})", flush=True)
 
         # DETACHED_PROCESS + CREATE_NEW_PROCESS_GROUP keeps the player alive
@@ -75,7 +75,7 @@ def main() -> None:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
-        print("✅ Siren-VLC launched! Check your taskbar / Alt+Tab.", flush=True)
+        print("[Siren-VLC] Launched! Check your taskbar or press Alt+Tab.", flush=True)
         return  # exit the console process immediately
 
     # ── We are already running as pythonw (no console) — launch the GUI directly ──
