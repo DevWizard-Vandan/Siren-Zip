@@ -1,0 +1,99 @@
+{
+  "screenshots": [
+    {
+      "file": "images/player_comparison.jpg",
+      "sha256": "9c38aae76f45d3b6502a38adf382c46f98b8f3787663a07e4f64c3833d135a9d",
+      "pixel_dimensions": [
+        1530,
+        531
+      ],
+      "capture": "Actual native Windows project-player window; unmodified Computer Use JPEG",
+      "clip": "Thor arrival in Wakanda",
+      "source_filename": "Thor Arrives In Wakanda.mp4",
+      "source_sha256": "a4b953490a9f016baf17fdb1fd4850a500e87c64870aa6062e911dafd948f681",
+      "source_bytes": 30144476,
+      "archive_sha256": "5c044e1b50cf5c36b569c270419feac0318c958cc122a6c0fc43158a6b4cc5d7",
+      "archive_bytes": 7672974,
+      "source_size_ratio": 0.2545399694458116,
+      "view": "Paired source/archive at the final frame, held after natural playback and audio completion; no seeking used.",
+      "source_attribution": "Avengers: Infinity War (2018), Marvel Studios; Thor arrival in Wakanda excerpt supplied by user. Copyright remains with respective owners.",
+      "quality_scope": "Illustrative NVENC AV1 reference playback; no neural correction. Not part of frozen multi-rate studies or evidence of subjective equivalence.",
+      "frame_selection": "Last frame of the 312-frame clip; player reaches natural end only after submitting the final decoded frame."
+    },
+    {
+      "file": "images/player_standalone_seek.jpg",
+      "sha256": "9502f3962535774bbed031e76e300bfc1123fd96cfa4b1e110532fa0b337a01a",
+      "pixel_dimensions": [
+        1282,
+        751
+      ],
+      "capture": "Actual Windows project-player window, Computer Use screenshot",
+      "clip": "KristenAndSara",
+      "archive_sha256": "43b4ccd3aebf3ee6961ecf015e366bf5b75a7c288c361c16fc350f4414b4f090",
+      "archive_bytes": 1425374,
+      "source_size_ratio": 0.19984566148662422,
+      "view": "standalone archive after paused left seek",
+      "source_attribution": "Xiph test-media catalog; public-domain conversation sequences",
+      "quality_scope": "Visual application example, not proof of subjective transparency"
+    }
+  ],
+  "archive_bytes": {
+    "source_bytes": 8170505,
+    "complete_archive_bytes": 2272045,
+    "base_video_bytes": 2029706,
+    "copied_audio_bytes": 215410,
+    "model_bytes": 25842,
+    "gate_bytes": 42,
+    "framing_bytes": 1045,
+    "archive_sha256": "12df181f5e76bddc136ffe5e51b2c275aae640d943942d4976f9246e48734b73",
+    "working_geometry": [
+      960,
+      540
+    ]
+  },
+  "player_chart_inputs": {
+    "baseline_report_sha256": "2fe5dca54607a54c2209cadfbb9fd073e52cda634029ca54a232a74f87e0137f",
+    "revised_report_sha256": "21b301180d07cc840c06aef5e6676b90c13f4970547455f4e02cc3f424ebcc74"
+  },
+  "figure_scope": "Data-derived vector charts. Screenshot files preserve the native capture JPEGs.",
+  "superseded_screenshots": [
+    {
+      "file": "images/player_comparison.jpg",
+      "sha256": "102b1fae8f2bc19b72dca1ecd6f2038280f6eb6f2abf0f9a5c98510b66d288a9",
+      "pixel_dimensions": [
+        1530,
+        531
+      ],
+      "capture": "Actual Windows project-player window, Computer Use screenshot",
+      "clip": "Johnny",
+      "archive_sha256": "8840ae80be4b085ce985afd903e42fd2d6723912324e00909979d35b893be343",
+      "archive_bytes": 1327498,
+      "source_size_ratio": 0.19948283152744123,
+      "view": "paired source/archive",
+      "source_attribution": "Xiph test-media catalog; public-domain conversation sequences",
+      "quality_scope": "Visual application example, not proof of subjective transparency",
+      "status": "Replaced by the user-requested Thor demonstration; previous paper package retained in the local pre-revision backup."
+    },
+    {
+      "file": "images/player_comparison.jpg",
+      "sha256": "3a1e5ac1ffd03ffb260187ae825cae57bbf45c285d5b3198ada6c3d661fb052d",
+      "pixel_dimensions": [
+        1530,
+        531
+      ],
+      "capture": "Actual native Windows project-player window; unmodified Computer Use JPEG",
+      "clip": "Thor arrival in Wakanda",
+      "source_filename": "Thor Arrives In Wakanda.mp4",
+      "source_sha256": "a4b953490a9f016baf17fdb1fd4850a500e87c64870aa6062e911dafd948f681",
+      "source_bytes": 30144476,
+      "archive_sha256": "5c044e1b50cf5c36b569c270419feac0318c958cc122a6c0fc43158a6b4cc5d7",
+      "archive_bytes": 7672974,
+      "source_size_ratio": 0.2545399694458116,
+      "view": "Paired source/archive after two paused five-second left seeks from end of playback; no exact screenshot frame index claimed.",
+      "source_attribution": "Avengers: Infinity War (2018), Marvel Studios; Thor arrival in Wakanda excerpt supplied by user. Copyright remains with respective owners.",
+      "quality_scope": "Illustrative NVENC AV1 reference playback; no neural correction. Not part of frozen multi-rate studies or evidence of subjective equivalence.",
+      "status": "Replaced at user request by the final frame. Previous asset retained in before_thor_last_frame_revision.zip."
+    }
+  ],
+  "movie_demo_report_sha256": "1c91197287dc10ccdaebb4df64d8d595cbebd6821395a93adcc5c6d3d57e2ebe"
+}

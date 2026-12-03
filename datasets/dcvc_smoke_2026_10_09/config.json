@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "date": "2026-10-09",
+  "inventory_sha256": "0ef1c7c3a2bb2b003025aaa2f5c2a2b545f7fdaa9909bff1d94a3a5292fd86a0",
+  "clips": [
+    "01_faces_speech"
+  ],
+  "frame_limit": 12,
+  "conversion": "native decoded YUV420 samples, no rescaling or rate conversion"
+}

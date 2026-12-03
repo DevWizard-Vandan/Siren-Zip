@@ -1,4 +1,6 @@
-# PROVISIONAL PATENT APPLICATION DISCLOSURE
+# Historical technical disclosure
+
+> **Historical exploratory draft — not a filed application or established patent claim.** The technical and performance assertions below have not been validated for the current prototype, and no claim-level novelty or inventive-step search has been completed. Do not file or publish this text as-is. The current NeRV path does not implement a high-fidelity continuous spatial field, and claims of zero drift, infinite zoom, and real-time playback are unsupported. A patent professional should review any new, experimentally demonstrated invention and prior art before disclosure or filing.
 
 **UNITED STATES PATENT AND TRADEMARK OFFICE (USPTO) / PCT SPECIFICATION**
 

@@ -106,13 +106,14 @@ def serialize_v2_header(
     transfer_characteristics: int = 1,
     audio_payload_offset: int = 0,
     audio_payload_size: int = 0,
+    format_version: int = CURRENT_V2_VERSION,
 ) -> bytes:
     """Serialize exact 128-byte aligned .neura 2.0 container header."""
     act_id = ACTIVATION_MAP.get(final_activation, 0)
     header_bytes = struct.pack(
         HEADER_V2_FORMAT,
         MAGIC_V2_BYTES,
-        CURRENT_V2_VERSION,
+        int(format_version),
         int(total_chunks),
         float(total_duration),
         float(base_fps),

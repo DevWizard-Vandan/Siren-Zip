@@ -112,21 +112,28 @@ class StreamEngine:
         # 3. Sub-millisecond weight paging
         paging_ms, was_prefetched = self.page_chunk(chunk_idx)
 
-        # 4. Dynamic Level of Detail (LOD) for Real-Time 30-60 FPS Playback
+        # 4. Keep full display resolution for frame generators. They already
+        # decode their full feature grid, so LOD would only discard detail.
         start_eval = time.perf_counter()
-        if lod_fast:
+        from src.model.conv_siren_video import ConvSIRENVideo, FastConvSiren45x80
+        from src.model.perceptual_nerv import PerceptualNeRVVideo
+
+        is_frame_generator = isinstance(
+            self.model, (ConvSIRENVideo, FastConvSiren45x80, PerceptualNeRVVideo)
+        )
+        if lod_fast and not is_frame_generator:
             eff_w = min(480, max(64, render_width // 2))
             eff_h = min(270, max(36, render_height // 2))
         else:
             eff_w = max(64, render_width)
             eff_h = max(36, render_height)
 
-        from src.model.conv_siren_video import ConvSIRENVideo, FastConvSiren45x80
-        from src.model.perceptual_nerv import PerceptualNeRVVideo
-
         if isinstance(self.model, (ConvSIRENVideo, FastConvSiren45x80)):
             # Instantaneous Single-Pass ConvSIREN Frame Generation (<15ms)
-            frame_idx = min(self.model.num_frames - 1, max(0, int(round(t_global * self.header.base_fps))))
+            frame_idx = min(
+                self.model.num_frames - 1,
+                max(0, int(round((t_global - record.start_time) * self.header.base_fps))),
+            )
             idx_tensor = torch.tensor([frame_idx], device=self.device, dtype=torch.long)
             frame_tensor = self.model(idx_tensor)  # (1, 3, H, W)
 
@@ -147,7 +154,15 @@ class StreamEngine:
 
         elif isinstance(self.model, PerceptualNeRVVideo):
             # Instantaneous Single-Pass Full-Frame GPU Generation (<10ms, 100+ FPS)
-            t_norm = torch.tensor([[(t_local + 1.0) * 0.5]], device=self.device, dtype=torch.float32)
+            # Training uses frame_index / (num_frames - 1), not elapsed time /
+            # container duration. Preserve that exact coordinate at frame times.
+            # This model was fitted only at source-frame coordinates. Its
+            # high-frequency time embedding can produce unrelated images at
+            # fractional coordinates, so display the nearest trained frame.
+            frame_position = round((t_global - record.start_time) * self.header.base_fps)
+            frame_position = max(0, min(record.num_frames - 1, frame_position))
+            t_norm_value = frame_position / max(1, record.num_frames - 1)
+            t_norm = torch.tensor([[t_norm_value]], device=self.device, dtype=torch.float32)
             frame_tensor = self.model(t_norm, target_size=(eff_h, eff_w))  # (1, 3, eff_h, eff_w)
             
             # Crop to viewport if zoomed

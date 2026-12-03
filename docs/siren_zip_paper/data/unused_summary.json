@@ -1,0 +1,714 @@
+{
+  "config": {
+    "protocol_sha256": "79dd6e0eb0dbb0ab5a45b999723e5358a7937fe24ea56447215cf9cba8bf54aa",
+    "original_hashes": {
+      "Johnny": "58e58fb9d7f980b241123b04146058b12f386f59a6a56db6f293199824772ace",
+      "KristenAndSara": "7d32a6d6864804b986832272ed570a2e4b43552d5958fc1f614d1e7e0fbd2436"
+    },
+    "runner_sha256": "c2e654a6c4b3648fe33837129dfc924047bb903cb550ffe84247294a2b02e53d",
+    "ratios": [
+      0.2,
+      0.3
+    ],
+    "codec": "av1",
+    "threads": 4,
+    "encoder_sha256": "7a4e0350d95dacf1250df41c52318ae600025a53c606f900950b8ea87031faf8",
+    "reader_sha256": "a347f2e486e0a20d4c9759fdb10edc6b80440aa1428dbec3c834ce3755d9af0c",
+    "ffmpeg": "ffmpeg version 8.0.1-essentials_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers"
+  },
+  "complete": true,
+  "results": [
+    {
+      "name": "Johnny",
+      "source": {
+        "name": "Johnny",
+        "original": "datasets/heldout_2026_11_12/Johnny_1280x720_60.webm",
+        "original_bytes": 6654698,
+        "original_sha256": "58e58fb9d7f980b241123b04146058b12f386f59a6a56db6f293199824772ace",
+        "reference": "datasets/heldout_2026_11_12/Johnny_bt709_interpretation.ffv1.mkv",
+        "reference_sha256": "92f2852659a12347f8d124db1dcd9ff0515f4f1abfd082bca2866e65f640aadc",
+        "source_page": "https://media.xiph.org/video/derf/",
+        "url": "https://media.xiph.org/video/derf/webm/Johnny_1280x720_60.webm",
+        "rights": "public domain per Xiph catalog",
+        "color": "controlled BT.709 interpretation; original matrix/primaries/transfer unspecified",
+        "decoded_planar_sha256": "92ffd84877dda8453b63979c30dba5a4fcde8da408414a3969e3acdd89aa9959",
+        "decoded_planar_bytes": 830822400,
+        "geometry": {
+          "width": 1280,
+          "height": 720,
+          "frames": 601,
+          "fps_num": 60,
+          "fps_den": 1
+        },
+        "audio": "none",
+        "preservation_command": [
+          "ffmpeg",
+          "-v",
+          "error",
+          "-n",
+          "-threads",
+          "4",
+          "-i",
+          "datasets/heldout_2026_11_12/Johnny_1280x720_60.webm",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709",
+          "-c:v",
+          "ffv1",
+          "-level",
+          "3",
+          "-slicecrc",
+          "1",
+          "-threads",
+          "4",
+          "-pix_fmt",
+          "yuv420p",
+          "-color_range",
+          "tv",
+          "-colorspace",
+          "bt709",
+          "-color_primaries",
+          "bt709",
+          "-color_trc",
+          "bt709",
+          "-fps_mode",
+          "passthrough",
+          "datasets/heldout_2026_11_12/Johnny_bt709_interpretation.ffv1.mkv"
+        ]
+      },
+      "ratio": 0.2,
+      "target_bytes": 1330939,
+      "archive": "runs/heldout_2026_11_12/Johnny/20pct/Johnny_av1.neura",
+      "bytes": 1327498,
+      "source_size_ratio": 0.19948283152744123,
+      "audit": {
+        "quality": {
+          "base_native": {
+            "global_rgb_psnr_db": 43.44715848321268,
+            "mean_frame_rgb_psnr_db": 43.58439314898004,
+            "worst_frame_rgb_psnr_db": 40.006550718478245
+          },
+          "corrected_native": {
+            "global_rgb_psnr_db": 43.44715848321268,
+            "mean_frame_rgb_psnr_db": 43.58439314898004,
+            "worst_frame_rgb_psnr_db": 40.006550718478245
+          },
+          "base_working": {
+            "global_rgb_psnr_db": 43.44715848321268,
+            "mean_frame_rgb_psnr_db": 43.58439314898004,
+            "worst_frame_rgb_psnr_db": 40.006550718478245
+          },
+          "corrected_working": {
+            "global_rgb_psnr_db": 43.44715848321268,
+            "mean_frame_rgb_psnr_db": 43.58439314898004,
+            "worst_frame_rgb_psnr_db": 40.006550718478245
+          }
+        },
+        "regressing_native_frames": [],
+        "frames": 601,
+        "native_dimensions": {
+          "width": 1280,
+          "height": 720
+        },
+        "audio_identical": null,
+        "audio_float32_sha256": null,
+        "audio_pcm_bytes": null,
+        "records": 0,
+        "per_frame_csv_sha256": "4e77796a8ccacb8d5a660b263e2e0d4563ace83174ef027564b21189315006d4",
+        "decode": null
+      },
+      "perceptual": {
+        "config": {
+          "schema": 3,
+          "archive_sha256": "8840ae80be4b085ce985afd903e42fd2d6723912324e00909979d35b893be343",
+          "source_sha256": "92f2852659a12347f8d124db1dcd9ff0515f4f1abfd082bca2866e65f640aadc",
+          "frames": 601,
+          "geometry": {
+            "fps_den": 1,
+            "fps_num": 60,
+            "frames": 601,
+            "height": 720,
+            "width": 1280
+          },
+          "native": [
+            1280,
+            720
+          ],
+          "reconstruction": "SparseReader: PyAV explicit BT.709 RGB plus actual selected DCT corrections",
+          "conversion": "Full-range gamma-encoded BT.709 RGB to limited-range BT.709 YUV; FFmpeg bilinear enlargement",
+          "model": "vmaf_v0.6.1",
+          "subsampling": 1,
+          "vmaf_threads": 4,
+          "timing": "same rational frame-index timebase; setpts=N",
+          "rgb_contract": "bt709-limited-to-full-rgb-v1"
+        },
+        "command": [
+          "ffmpeg",
+          "-hide_banner",
+          "-nostats",
+          "-threads",
+          "4",
+          "-i",
+          "datasets/heldout_2026_11_12/Johnny_bt709_interpretation.ffv1.mkv",
+          "-f",
+          "rawvideo",
+          "-pixel_format",
+          "rgb24",
+          "-video_size",
+          "1280x720",
+          "-framerate",
+          "60/1",
+          "-i",
+          "pipe:0",
+          "-filter_complex_threads",
+          "1",
+          "-filter_complex",
+          "[0:v]settb=expr=1/60,setpts=N,format=yuv420p[reference];[1:v]scale=1280:720:flags=bilinear:in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=colorspace=bt709:color_trc=bt709:color_primaries=bt709,settb=expr=1/60,setpts=N[distorted];[distorted][reference]libvmaf=log_fmt=json:log_path=vmaf_frames.json:model=version=vmaf_v0.6.1:feature=name=float_ssim:n_threads=4:n_subsample=1:shortest=1:repeatlast=0",
+          "-an",
+          "-fps_mode",
+          "passthrough",
+          "-f",
+          "null",
+          "-"
+        ],
+        "reconstructed_rgb_sha256": "2811ac378c5827b05f0c6db9914cbca4a2b5a11538a5d48f93a96be684b6154c",
+        "frame_log_sha256": "b2273416bef1f3aa8a6b3296258442b9871c194270fe1edf780f71ebba7f7e79",
+        "libvmaf_version": "e0d9b82d",
+        "ffmpeg_version": "ffmpeg version 8.0.1-essentials_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+        "vmaf_mean": 96.02250350083196,
+        "vmaf_p5": 95.306986,
+        "vmaf_min": 94.594748,
+        "float_ssim_mean": 0.9970078186356075,
+        "float_ssim_min": 0.993449,
+        "limitations": [
+          "Metric prediction, not subjective equivalence",
+          "RGB conversion differs from earlier base-MP4-only metrics; compare within this protocol",
+          "Inverse bt709 RGB conversion involves clipping/rounding; not direct base-YUV measurement",
+          "No HDR, text-readability or flicker certification"
+        ]
+      },
+      "source_free_rgb_sha256": "2811ac378c5827b05f0c6db9914cbca4a2b5a11538a5d48f93a96be684b6154c"
+    },
+    {
+      "name": "Johnny",
+      "source": {
+        "name": "Johnny",
+        "original": "datasets/heldout_2026_11_12/Johnny_1280x720_60.webm",
+        "original_bytes": 6654698,
+        "original_sha256": "58e58fb9d7f980b241123b04146058b12f386f59a6a56db6f293199824772ace",
+        "reference": "datasets/heldout_2026_11_12/Johnny_bt709_interpretation.ffv1.mkv",
+        "reference_sha256": "92f2852659a12347f8d124db1dcd9ff0515f4f1abfd082bca2866e65f640aadc",
+        "source_page": "https://media.xiph.org/video/derf/",
+        "url": "https://media.xiph.org/video/derf/webm/Johnny_1280x720_60.webm",
+        "rights": "public domain per Xiph catalog",
+        "color": "controlled BT.709 interpretation; original matrix/primaries/transfer unspecified",
+        "decoded_planar_sha256": "92ffd84877dda8453b63979c30dba5a4fcde8da408414a3969e3acdd89aa9959",
+        "decoded_planar_bytes": 830822400,
+        "geometry": {
+          "width": 1280,
+          "height": 720,
+          "frames": 601,
+          "fps_num": 60,
+          "fps_den": 1
+        },
+        "audio": "none",
+        "preservation_command": [
+          "ffmpeg",
+          "-v",
+          "error",
+          "-n",
+          "-threads",
+          "4",
+          "-i",
+          "datasets/heldout_2026_11_12/Johnny_1280x720_60.webm",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709",
+          "-c:v",
+          "ffv1",
+          "-level",
+          "3",
+          "-slicecrc",
+          "1",
+          "-threads",
+          "4",
+          "-pix_fmt",
+          "yuv420p",
+          "-color_range",
+          "tv",
+          "-colorspace",
+          "bt709",
+          "-color_primaries",
+          "bt709",
+          "-color_trc",
+          "bt709",
+          "-fps_mode",
+          "passthrough",
+          "datasets/heldout_2026_11_12/Johnny_bt709_interpretation.ffv1.mkv"
+        ]
+      },
+      "ratio": 0.3,
+      "target_bytes": 1996409,
+      "archive": "runs/heldout_2026_11_12/Johnny/30pct/Johnny_av1.neura",
+      "bytes": 1992727,
+      "source_size_ratio": 0.29944664656457737,
+      "audit": {
+        "quality": {
+          "base_native": {
+            "global_rgb_psnr_db": 44.10783946463842,
+            "mean_frame_rgb_psnr_db": 44.26933101766924,
+            "worst_frame_rgb_psnr_db": 40.37399818490054
+          },
+          "corrected_native": {
+            "global_rgb_psnr_db": 44.10783946463842,
+            "mean_frame_rgb_psnr_db": 44.26933101766924,
+            "worst_frame_rgb_psnr_db": 40.37399818490054
+          },
+          "base_working": {
+            "global_rgb_psnr_db": 44.10783946463842,
+            "mean_frame_rgb_psnr_db": 44.26933101766924,
+            "worst_frame_rgb_psnr_db": 40.37399818490054
+          },
+          "corrected_working": {
+            "global_rgb_psnr_db": 44.10783946463842,
+            "mean_frame_rgb_psnr_db": 44.26933101766924,
+            "worst_frame_rgb_psnr_db": 40.37399818490054
+          }
+        },
+        "regressing_native_frames": [],
+        "frames": 601,
+        "native_dimensions": {
+          "width": 1280,
+          "height": 720
+        },
+        "audio_identical": null,
+        "audio_float32_sha256": null,
+        "audio_pcm_bytes": null,
+        "records": 0,
+        "per_frame_csv_sha256": "93310320581aa4300098eaf86a5e6c7afb72d038f2fe126cb04233048dfa610d",
+        "decode": null
+      },
+      "perceptual": {
+        "config": {
+          "schema": 3,
+          "archive_sha256": "9cb99f4c23113c329bcff651622d8ee4eafbe68cd28fb88b4c7cc0d80ff4103b",
+          "source_sha256": "92f2852659a12347f8d124db1dcd9ff0515f4f1abfd082bca2866e65f640aadc",
+          "frames": 601,
+          "geometry": {
+            "fps_den": 1,
+            "fps_num": 60,
+            "frames": 601,
+            "height": 720,
+            "width": 1280
+          },
+          "native": [
+            1280,
+            720
+          ],
+          "reconstruction": "SparseReader: PyAV explicit BT.709 RGB plus actual selected DCT corrections",
+          "conversion": "Full-range gamma-encoded BT.709 RGB to limited-range BT.709 YUV; FFmpeg bilinear enlargement",
+          "model": "vmaf_v0.6.1",
+          "subsampling": 1,
+          "vmaf_threads": 4,
+          "timing": "same rational frame-index timebase; setpts=N",
+          "rgb_contract": "bt709-limited-to-full-rgb-v1"
+        },
+        "command": [
+          "ffmpeg",
+          "-hide_banner",
+          "-nostats",
+          "-threads",
+          "4",
+          "-i",
+          "datasets/heldout_2026_11_12/Johnny_bt709_interpretation.ffv1.mkv",
+          "-f",
+          "rawvideo",
+          "-pixel_format",
+          "rgb24",
+          "-video_size",
+          "1280x720",
+          "-framerate",
+          "60/1",
+          "-i",
+          "pipe:0",
+          "-filter_complex_threads",
+          "1",
+          "-filter_complex",
+          "[0:v]settb=expr=1/60,setpts=N,format=yuv420p[reference];[1:v]scale=1280:720:flags=bilinear:in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=colorspace=bt709:color_trc=bt709:color_primaries=bt709,settb=expr=1/60,setpts=N[distorted];[distorted][reference]libvmaf=log_fmt=json:log_path=vmaf_frames.json:model=version=vmaf_v0.6.1:feature=name=float_ssim:n_threads=4:n_subsample=1:shortest=1:repeatlast=0",
+          "-an",
+          "-fps_mode",
+          "passthrough",
+          "-f",
+          "null",
+          "-"
+        ],
+        "reconstructed_rgb_sha256": "e34960e760bca2ae469d14e2e593888bbe91c50b64fc1ead52dc0999bf8aedf0",
+        "frame_log_sha256": "3a0fa4be80ad4385454e8fb9de70d9ee146b9e118333d7ce8a3fb9db2c9c61c2",
+        "libvmaf_version": "e0d9b82d",
+        "ffmpeg_version": "ffmpeg version 8.0.1-essentials_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+        "vmaf_mean": 96.3519501830283,
+        "vmaf_p5": 95.737032,
+        "vmaf_min": 95.111479,
+        "float_ssim_mean": 0.9973471763727122,
+        "float_ssim_min": 0.993917,
+        "limitations": [
+          "Metric prediction, not subjective equivalence",
+          "RGB conversion differs from earlier base-MP4-only metrics; compare within this protocol",
+          "Inverse bt709 RGB conversion involves clipping/rounding; not direct base-YUV measurement",
+          "No HDR, text-readability or flicker certification"
+        ]
+      },
+      "source_free_rgb_sha256": "e34960e760bca2ae469d14e2e593888bbe91c50b64fc1ead52dc0999bf8aedf0"
+    },
+    {
+      "name": "KristenAndSara",
+      "source": {
+        "name": "KristenAndSara",
+        "original": "datasets/heldout_2026_11_12/KristenAndSara_1280x720_60.webm",
+        "original_bytes": 7132374,
+        "original_sha256": "7d32a6d6864804b986832272ed570a2e4b43552d5958fc1f614d1e7e0fbd2436",
+        "reference": "datasets/heldout_2026_11_12/KristenAndSara_bt709_interpretation.ffv1.mkv",
+        "reference_sha256": "d6a59851a3702782005a143d45fdba71441e1b5166f0698dc2d43533e7b0be96",
+        "source_page": "https://media.xiph.org/video/derf/",
+        "url": "https://media.xiph.org/video/derf/webm/KristenAndSara_1280x720_60.webm",
+        "rights": "public domain per Xiph catalog",
+        "color": "controlled BT.709 interpretation; original matrix/primaries/transfer unspecified",
+        "decoded_planar_sha256": "b9ff16d4c2db00136b405e602ac051e222428839b281a153c35fd930e1d0bbca",
+        "decoded_planar_bytes": 830822400,
+        "geometry": {
+          "width": 1280,
+          "height": 720,
+          "frames": 601,
+          "fps_num": 60,
+          "fps_den": 1
+        },
+        "audio": "none",
+        "preservation_command": [
+          "ffmpeg",
+          "-v",
+          "error",
+          "-n",
+          "-threads",
+          "4",
+          "-i",
+          "datasets/heldout_2026_11_12/KristenAndSara_1280x720_60.webm",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709",
+          "-c:v",
+          "ffv1",
+          "-level",
+          "3",
+          "-slicecrc",
+          "1",
+          "-threads",
+          "4",
+          "-pix_fmt",
+          "yuv420p",
+          "-color_range",
+          "tv",
+          "-colorspace",
+          "bt709",
+          "-color_primaries",
+          "bt709",
+          "-color_trc",
+          "bt709",
+          "-fps_mode",
+          "passthrough",
+          "datasets/heldout_2026_11_12/KristenAndSara_bt709_interpretation.ffv1.mkv"
+        ]
+      },
+      "ratio": 0.2,
+      "target_bytes": 1426474,
+      "archive": "runs/heldout_2026_11_12/KristenAndSara/20pct/KristenAndSara_av1.neura",
+      "bytes": 1425374,
+      "source_size_ratio": 0.19984566148662422,
+      "audit": {
+        "quality": {
+          "base_native": {
+            "global_rgb_psnr_db": 42.54047049635815,
+            "mean_frame_rgb_psnr_db": 42.620033161043914,
+            "worst_frame_rgb_psnr_db": 40.012349854176186
+          },
+          "corrected_native": {
+            "global_rgb_psnr_db": 42.54047049635815,
+            "mean_frame_rgb_psnr_db": 42.620033161043914,
+            "worst_frame_rgb_psnr_db": 40.012349854176186
+          },
+          "base_working": {
+            "global_rgb_psnr_db": 42.54047049635815,
+            "mean_frame_rgb_psnr_db": 42.620033161043914,
+            "worst_frame_rgb_psnr_db": 40.012349854176186
+          },
+          "corrected_working": {
+            "global_rgb_psnr_db": 42.54047049635815,
+            "mean_frame_rgb_psnr_db": 42.620033161043914,
+            "worst_frame_rgb_psnr_db": 40.012349854176186
+          }
+        },
+        "regressing_native_frames": [],
+        "frames": 601,
+        "native_dimensions": {
+          "width": 1280,
+          "height": 720
+        },
+        "audio_identical": null,
+        "audio_float32_sha256": null,
+        "audio_pcm_bytes": null,
+        "records": 0,
+        "per_frame_csv_sha256": "70eab35faba9bcaa5d7398a0ffe062da272ff6f8af25f38b6e24f452c4566c65",
+        "decode": null
+      },
+      "perceptual": {
+        "config": {
+          "schema": 3,
+          "archive_sha256": "43b4ccd3aebf3ee6961ecf015e366bf5b75a7c288c361c16fc350f4414b4f090",
+          "source_sha256": "d6a59851a3702782005a143d45fdba71441e1b5166f0698dc2d43533e7b0be96",
+          "frames": 601,
+          "geometry": {
+            "fps_den": 1,
+            "fps_num": 60,
+            "frames": 601,
+            "height": 720,
+            "width": 1280
+          },
+          "native": [
+            1280,
+            720
+          ],
+          "reconstruction": "SparseReader: PyAV explicit BT.709 RGB plus actual selected DCT corrections",
+          "conversion": "Full-range gamma-encoded BT.709 RGB to limited-range BT.709 YUV; FFmpeg bilinear enlargement",
+          "model": "vmaf_v0.6.1",
+          "subsampling": 1,
+          "vmaf_threads": 4,
+          "timing": "same rational frame-index timebase; setpts=N",
+          "rgb_contract": "bt709-limited-to-full-rgb-v1"
+        },
+        "command": [
+          "ffmpeg",
+          "-hide_banner",
+          "-nostats",
+          "-threads",
+          "4",
+          "-i",
+          "datasets/heldout_2026_11_12/KristenAndSara_bt709_interpretation.ffv1.mkv",
+          "-f",
+          "rawvideo",
+          "-pixel_format",
+          "rgb24",
+          "-video_size",
+          "1280x720",
+          "-framerate",
+          "60/1",
+          "-i",
+          "pipe:0",
+          "-filter_complex_threads",
+          "1",
+          "-filter_complex",
+          "[0:v]settb=expr=1/60,setpts=N,format=yuv420p[reference];[1:v]scale=1280:720:flags=bilinear:in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=colorspace=bt709:color_trc=bt709:color_primaries=bt709,settb=expr=1/60,setpts=N[distorted];[distorted][reference]libvmaf=log_fmt=json:log_path=vmaf_frames.json:model=version=vmaf_v0.6.1:feature=name=float_ssim:n_threads=4:n_subsample=1:shortest=1:repeatlast=0",
+          "-an",
+          "-fps_mode",
+          "passthrough",
+          "-f",
+          "null",
+          "-"
+        ],
+        "reconstructed_rgb_sha256": "8be6f8d3446409ebd41a7bfb7465a24dd8efb650a8eb3a7193cae944b6bbd2f3",
+        "frame_log_sha256": "cc777471bc38fab7d536c704d240ba98794dc5d4909bb3c4c57b15d87d70a24c",
+        "libvmaf_version": "e0d9b82d",
+        "ffmpeg_version": "ffmpeg version 8.0.1-essentials_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+        "vmaf_mean": 96.06572171547421,
+        "vmaf_p5": 95.41165,
+        "vmaf_min": 94.920526,
+        "float_ssim_mean": 0.996170680532446,
+        "float_ssim_min": 0.993028,
+        "limitations": [
+          "Metric prediction, not subjective equivalence",
+          "RGB conversion differs from earlier base-MP4-only metrics; compare within this protocol",
+          "Inverse bt709 RGB conversion involves clipping/rounding; not direct base-YUV measurement",
+          "No HDR, text-readability or flicker certification"
+        ]
+      },
+      "source_free_rgb_sha256": "8be6f8d3446409ebd41a7bfb7465a24dd8efb650a8eb3a7193cae944b6bbd2f3"
+    },
+    {
+      "name": "KristenAndSara",
+      "source": {
+        "name": "KristenAndSara",
+        "original": "datasets/heldout_2026_11_12/KristenAndSara_1280x720_60.webm",
+        "original_bytes": 7132374,
+        "original_sha256": "7d32a6d6864804b986832272ed570a2e4b43552d5958fc1f614d1e7e0fbd2436",
+        "reference": "datasets/heldout_2026_11_12/KristenAndSara_bt709_interpretation.ffv1.mkv",
+        "reference_sha256": "d6a59851a3702782005a143d45fdba71441e1b5166f0698dc2d43533e7b0be96",
+        "source_page": "https://media.xiph.org/video/derf/",
+        "url": "https://media.xiph.org/video/derf/webm/KristenAndSara_1280x720_60.webm",
+        "rights": "public domain per Xiph catalog",
+        "color": "controlled BT.709 interpretation; original matrix/primaries/transfer unspecified",
+        "decoded_planar_sha256": "b9ff16d4c2db00136b405e602ac051e222428839b281a153c35fd930e1d0bbca",
+        "decoded_planar_bytes": 830822400,
+        "geometry": {
+          "width": 1280,
+          "height": 720,
+          "frames": 601,
+          "fps_num": 60,
+          "fps_den": 1
+        },
+        "audio": "none",
+        "preservation_command": [
+          "ffmpeg",
+          "-v",
+          "error",
+          "-n",
+          "-threads",
+          "4",
+          "-i",
+          "datasets/heldout_2026_11_12/KristenAndSara_1280x720_60.webm",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-vf",
+          "setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709",
+          "-c:v",
+          "ffv1",
+          "-level",
+          "3",
+          "-slicecrc",
+          "1",
+          "-threads",
+          "4",
+          "-pix_fmt",
+          "yuv420p",
+          "-color_range",
+          "tv",
+          "-colorspace",
+          "bt709",
+          "-color_primaries",
+          "bt709",
+          "-color_trc",
+          "bt709",
+          "-fps_mode",
+          "passthrough",
+          "datasets/heldout_2026_11_12/KristenAndSara_bt709_interpretation.ffv1.mkv"
+        ]
+      },
+      "ratio": 0.3,
+      "target_bytes": 2139712,
+      "archive": "runs/heldout_2026_11_12/KristenAndSara/30pct/KristenAndSara_av1.neura",
+      "bytes": 2128623,
+      "source_size_ratio": 0.2984452301575885,
+      "audit": {
+        "quality": {
+          "base_native": {
+            "global_rgb_psnr_db": 43.34386613180801,
+            "mean_frame_rgb_psnr_db": 43.4395991447383,
+            "worst_frame_rgb_psnr_db": 40.5554199488612
+          },
+          "corrected_native": {
+            "global_rgb_psnr_db": 43.34386613180801,
+            "mean_frame_rgb_psnr_db": 43.4395991447383,
+            "worst_frame_rgb_psnr_db": 40.5554199488612
+          },
+          "base_working": {
+            "global_rgb_psnr_db": 43.34386613180801,
+            "mean_frame_rgb_psnr_db": 43.4395991447383,
+            "worst_frame_rgb_psnr_db": 40.5554199488612
+          },
+          "corrected_working": {
+            "global_rgb_psnr_db": 43.34386613180801,
+            "mean_frame_rgb_psnr_db": 43.4395991447383,
+            "worst_frame_rgb_psnr_db": 40.5554199488612
+          }
+        },
+        "regressing_native_frames": [],
+        "frames": 601,
+        "native_dimensions": {
+          "width": 1280,
+          "height": 720
+        },
+        "audio_identical": null,
+        "audio_float32_sha256": null,
+        "audio_pcm_bytes": null,
+        "records": 0,
+        "per_frame_csv_sha256": "38b352d5eedf8fd475fd675c23332fd1fe16b357e9b64833c8fc7a90d1d97fdd",
+        "decode": null
+      },
+      "perceptual": {
+        "config": {
+          "schema": 3,
+          "archive_sha256": "e41e591d20528af81c6b0b747c46644db4c0c30d9c6ff63ccb95e5dd573d3d8f",
+          "source_sha256": "d6a59851a3702782005a143d45fdba71441e1b5166f0698dc2d43533e7b0be96",
+          "frames": 601,
+          "geometry": {
+            "fps_den": 1,
+            "fps_num": 60,
+            "frames": 601,
+            "height": 720,
+            "width": 1280
+          },
+          "native": [
+            1280,
+            720
+          ],
+          "reconstruction": "SparseReader: PyAV explicit BT.709 RGB plus actual selected DCT corrections",
+          "conversion": "Full-range gamma-encoded BT.709 RGB to limited-range BT.709 YUV; FFmpeg bilinear enlargement",
+          "model": "vmaf_v0.6.1",
+          "subsampling": 1,
+          "vmaf_threads": 4,
+          "timing": "same rational frame-index timebase; setpts=N",
+          "rgb_contract": "bt709-limited-to-full-rgb-v1"
+        },
+        "command": [
+          "ffmpeg",
+          "-hide_banner",
+          "-nostats",
+          "-threads",
+          "4",
+          "-i",
+          "datasets/heldout_2026_11_12/KristenAndSara_bt709_interpretation.ffv1.mkv",
+          "-f",
+          "rawvideo",
+          "-pixel_format",
+          "rgb24",
+          "-video_size",
+          "1280x720",
+          "-framerate",
+          "60/1",
+          "-i",
+          "pipe:0",
+          "-filter_complex_threads",
+          "1",
+          "-filter_complex",
+          "[0:v]settb=expr=1/60,setpts=N,format=yuv420p[reference];[1:v]scale=1280:720:flags=bilinear:in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=colorspace=bt709:color_trc=bt709:color_primaries=bt709,settb=expr=1/60,setpts=N[distorted];[distorted][reference]libvmaf=log_fmt=json:log_path=vmaf_frames.json:model=version=vmaf_v0.6.1:feature=name=float_ssim:n_threads=4:n_subsample=1:shortest=1:repeatlast=0",
+          "-an",
+          "-fps_mode",
+          "passthrough",
+          "-f",
+          "null",
+          "-"
+        ],
+        "reconstructed_rgb_sha256": "7cf8ba9fa43295647bf5c29b8c1f51c1cfa2440adc9c7e652473ba2d1ee88855",
+        "frame_log_sha256": "a8590afc911e4d295191bac3684aec24739ede94e10a6b8ac092282fe1dddabd",
+        "libvmaf_version": "e0d9b82d",
+        "ffmpeg_version": "ffmpeg version 8.0.1-essentials_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+        "vmaf_mean": 96.55221228618967,
+        "vmaf_p5": 96.007504,
+        "vmaf_min": 95.469752,
+        "float_ssim_mean": 0.9967621930116473,
+        "float_ssim_min": 0.993964,
+        "limitations": [
+          "Metric prediction, not subjective equivalence",
+          "RGB conversion differs from earlier base-MP4-only metrics; compare within this protocol",
+          "Inverse bt709 RGB conversion involves clipping/rounding; not direct base-YUV measurement",
+          "No HDR, text-readability or flicker certification"
+        ]
+      },
+      "source_free_rgb_sha256": "7cf8ba9fa43295647bf5c29b8c1f51c1cfa2440adc9c7e652473ba2d1ee88855"
+    }
+  ]
+}

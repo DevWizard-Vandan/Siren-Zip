@@ -49,7 +49,7 @@ class AudioMasterClock(QObject):
             self.temp_audio_file = tmp.name
 
         self.player.setSource(QUrl.fromLocalFile(self.temp_audio_file))
-        self.audio_output.setVolume(1.0)
+        self.set_volume(self.current_vol)
         self.is_loaded = True
         self._is_playing = False
         return True

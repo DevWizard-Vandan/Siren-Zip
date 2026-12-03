@@ -1,0 +1,61 @@
+{
+  "date": "2026-11-12",
+  "authors": [
+    "Vandan Sharma",
+    "Aksh Upase",
+    "Prathamesh Upase",
+    "Om Tundurwar"
+  ],
+  "format": "IEEEtran conference, individual author blocks, IEEEtran BibTeX, Overleaf LaTeX source",
+  "page_count_including_references": 8,
+  "compiler": {
+    "version": "tectonic@0.17.0",
+    "url": "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-x86_64-pc-windows-msvc.zip",
+    "sha256": "f61ce51f0b0ade1015b7de7ef368541c5424e9756ecbd0d7af97d6d48030845f"
+  },
+  "tests_passed": 42,
+  "visual_review": "Eight-page compile visually reviewed; Figure 2 uses the actual last-frame comparison; seven figures, readable captions and balanced final columns",
+  "tex_files": {
+    "main.tex": "55099439aac8d632a66e919a047da6651f6a8e24b0e64420a95e6b06b0c6e9c6",
+    "player_results.tex": "86d72b9693d9d060be860cee3072eef1a8fdbed9fcccd374d4d0ca5216c9124f",
+    "validation_results.tex": "5eb793c946211db0d87de95d0be206daa149555676f866af4f0d67bd495e53e9"
+  },
+  "figure_files": {
+    "images/archive_bytes.pdf": "14bcf24d5186f49dc6bfb5fc8dc8a7d46d5f0c4d1d871c6a69b9eeae07c9f62f",
+    "images/conventional_vmaf.pdf": "d231f88838a023d3c79d16071aa028d53a4c0b86b7cc838d36296cdd76042017",
+    "images/neural_vmaf.pdf": "fdeca3ba7c6596521fd38f4549566d055580701870af837bd5fd9640a6d32fb5",
+    "images/player_comparison.jpg": "9c38aae76f45d3b6502a38adf382c46f98b8f3787663a07e4f64c3833d135a9d",
+    "images/player_frames.pdf": "d12172cc9296a1239818f0af9cc49e5ddea60f727b0d0d51f08a2c6559d14ee8",
+    "images/player_standalone_seek.jpg": "9502f3962535774bbed031e76e300bfc1123fd96cfa4b1e110532fa0b337a01a"
+  },
+  "tex_log_sha256": "b70f6e67a60ad173b50ae516582881b2b97ba58c937e5fce719c976022954093",
+  "validation_pdf_sha256": "42a9e1c31c608e65231db279feee510ff2cbe512582fd4f8c27f670bacd4b693",
+  "runtime_notes": "Internal Tectonic layout check: three underfull paragraph warnings, one 1.2493 pt balance-related vertical-box warning, IEEEtran startup font-substitution warnings and a deliberate figure-only page. No compilation errors, undefined citations/references or visible clipping. Times body visually verified. User will compile with pdfLaTeX in Overleaf.",
+  "revision": "Thor final-frame replacement requested by user, 12 November 2026",
+  "bibliography_files": {
+    "references.bib": "49dabb833a8cde3e7e236bcc98269d001f6536e9d5d039a99f1810217951c8f2"
+  },
+  "bibtex_log_sha256": "0d78a60abc96272e29fc0afda82e8681d243d9ddf183989ae112163835c94c7b",
+  "experimental_body_unchanged": false,
+  "figure_layout": {
+    "rows": 2,
+    "columns": 3,
+    "width_inches": 7.16,
+    "height_inches": 3.9,
+    "conventional_points": 37,
+    "neural_points": 20
+  },
+  "email_confirmation": {
+    "Aksh Upase": "aksh.upase24@vit.edu"
+  },
+  "experimental_data_unchanged": true,
+  "editorial_changes": "Replaced Figure 2 Thor close-up with the clip final frame; caption now identifies last-frame comparison. Measurements and remaining manuscript unchanged.",
+  "figure_count": 7,
+  "screenshot_count": 2,
+  "visual_evidence_sha256": "fe03011b40fd723f4d21fb98a9aeeab68521c12655a3b06e5b2650afe86d81a8",
+  "software_test_scope": "42 tests passed in preceding software work. Current demonstration passed complete-frame RGB and perceptual audits, decoded-audio equality and independent source-free decode equality; no core software modified.",
+  "frozen_benchmark_data_unchanged": true,
+  "new_measurements": "Separate native 4K NVENC AV1 movie demonstration; 312 audited frames with identical copied audio and matching source-free RGB hash",
+  "movie_demo_summary_sha256": "76613d7a97269a8f2a85841add8323c795ac186b62f6921e84afca32c658965c",
+  "current_revision_measurements_unchanged": true
+}

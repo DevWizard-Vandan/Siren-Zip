@@ -1,0 +1,74 @@
+\subsection{Complete Player Measurement Protocol}
+A separate five-case study measures fresh-process reference-player sessions
+after encoding and metric jobs finish. It uses the native faces AV1 reference,
+both new 720p60 AV1 references and the same hybrid archive with CUDA and CPU
+enhancement. All cases use software base decoding and a 1280$\times$720 Qt
+offscreen window. The hardware is one Intel i7-13650HX / RTX 4050 Laptop
+system, with four requested CPU-operation and inference threads.
+
+Each clip plays to its natural final frame and audio tail. The measurement
+records script entry to first pixmap submission, unique frame submissions,
+widget paint events, process memory and application audio-position estimates.
+Three paused left/right/left seeks then verify the normal seek path and
+response time. Widget paint events and pixmap submissions measure application
+presentation work. Monitor refresh and hardware audio latency are outside
+this scope.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{player_frames.pdf}
+\caption{Measured original and revised scheduler frame submissions.
+Labels give unique submitted frames over source frames. Each case is one
+fresh-process Qt offscreen run at 1280$\times$720; physical monitor
+presentation is outside this scope.}
+\label{fig:player-frames}
+\end{figure}
+
+\begin{table}[!t]
+\caption{Revised player startup, maximum of three paused seeks and sampled
+peak process RAM. One fresh-process offscreen run per case.}
+\label{tab:player}
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Case & \shortstack{Startup\\ms} & \shortstack{Max. seek\\ms} &
+\shortstack{Peak RSS\\MiB}\\
+\midrule
+Faces AV1 & 1900.3 & 173.5 & 568.0\\
+Johnny AV1 & 1904.3 & 685.8 & 495.4\\
+Kristen/Sara AV1 & 1887.2 & 799.3 & 501.1\\
+Hybrid CUDA & 2065.6 & 107.1 & 840.4\\
+Hybrid CPU & 1942.6 & 295.4 & 832.4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The original one-frame integer-millisecond timer missed 13--14 frames on the
+silent 60 fps clips. A precise timer polling twice per frame submitted all
+601 frames on both. Audio-bearing clips still lost frames because reported
+audio positions advance in steps. The final revision interpolates between
+updates for at most 100 ms, then holds if reports stop. It also presents the
+first decoded frame before starting the playback clock. A paired 60 fps seek
+check exposed an advancing paused clock, which is now frozen while decoding
+the requested frame. The initial and intermediate sources and receipts are retained.
+
+Figure~\ref{fig:player-frames} compares submissions under the same case
+settings. Table~\ref{tab:player} reports startup, seeking and memory.
+Native faces improves from 299 to 359 submitted frames, and
+the CUDA hybrid submits all 332. The CPU hybrid still misses 226 frames.
+The scheduling fix therefore improves application presentation when decoding
+can supply frames, while the CPU neural configuration remains throughput
+limited in this recorded session.
+
+Revised startup is measured from script entry before importing Qt/Torch to
+first pixmap submission. It excludes Python interpreter startup, and file
+caches are uncontrolled. Each maximum seek covers only three paused actions.
+All requested seek indices and decoder shutdown checks pass. Peak PyTorch
+CUDA allocation is 264.93 MiB for the neural CUDA case. Windows process peak
+working sets are also saved separately from the 20 ms RSS samples.
+
+The p95 reported audio-position-minus-frame-PTS estimate is about 31 ms for
+native faces and the CUDA hybrid, and 222 ms for the CPU hybrid. These are
+application position estimates. The measurements do not establish acoustic
+lip-sync accuracy, physical monitor delivery, repeated-run variability or
+cross-machine performance.

@@ -1,0 +1,392 @@
+{
+  "config": {
+    "date": "2026-11-12",
+    "input_report_sha256": "95b3732be1f93ee49ab25dd48002774894e13f800d9f9cf5eff5bf1bbe5ce36b",
+    "protocol_sha256": "2c6e9f53012d7fe5af2113d105ed79ed30042e18b0cd612c2bbe2ebca2233deb",
+    "code_hashes": {
+      "scripts/experiment_fitted_filter.py": "4164f3ca47c7a44630cde6638c5ff0e76c8a556d68a8e9c30f3116116454467d",
+      "src/hybrid/fitted_filter.py": "0b387cff7d668885bd4fcdc50cf5d57ab6ce06bad303d277128784233ca838d6",
+      "src/hybrid/sparse_residual.py": "a347f2e486e0a20d4c9759fdb10edc6b80440aa1428dbec3c834ce3755d9af0c",
+      "scripts/measure_archive_perceptual.py": "c25a45f01c42c5623d547176ee73f0e3cdaa8905196a701f917232fd532f712d"
+    },
+    "ratio": 0.2,
+    "clips": null,
+    "opencv_threads": 4,
+    "blas_threads": 4,
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "complete": true,
+  "results": [
+    {
+      "source": "project dataset videos/01_faces_speech.mp4",
+      "source_sha256": "0a44605797704b3ac1f578f39d53aca4da9c5beff92fc89dc6a12bbe88f36a9d",
+      "source_bytes": 3548985,
+      "baseline": "runs/rate_sweep_2026_10_09/01_faces_speech/20pct/av1/01_faces_speech_av1_bt709.neura",
+      "baseline_sha256": "4c2a9bad5df8362319e049f602d5e4c49f48a7d5380307b439ea6182263ff9e8",
+      "baseline_bytes": 707619,
+      "archive": "runs/fitted_filter_2026_11_12/01_faces_speech/01_faces_speech_fitted_filter.neura",
+      "archive_sha256": "c8655f7a3473ff7c9eb366a7f820a0b4fece3deb635221503996b07098763a3a",
+      "bytes": 708054,
+      "extra_bytes": 435,
+      "target_bytes": 709797,
+      "within_ceiling": true,
+      "source_size_ratio": 0.19950887366387854,
+      "baseline_psnr_db": 39.147764817865216,
+      "candidate_psnr_db": 39.14972025371263,
+      "psnr_gain_db": 0.0019554358474138667,
+      "vmaf_change": -0.05613370555555264,
+      "ssim_change": -7.333333333914283e-07,
+      "added_p95_decode_ms": 83.82183000212535,
+      "fitting": {
+        "samples_per_channel": 367200,
+        "sampled_frames": 45,
+        "seconds": 4.168542100000195,
+        "coefficients": [
+          [
+            -173,
+            440,
+            -231,
+            454,
+            3373,
+            255,
+            -245,
+            222,
+            2,
+            -26
+          ],
+          [
+            -107,
+            326,
+            -200,
+            365,
+            3449,
+            280,
+            -233,
+            262,
+            -45,
+            -12
+          ],
+          [
+            -201,
+            485,
+            -213,
+            454,
+            3361,
+            184,
+            -214,
+            189,
+            53,
+            -31
+          ]
+        ]
+      },
+      "selection": {
+        "selected_frames": 198,
+        "frames": 360,
+        "base_sse": 17719547155.0,
+        "always_sse": 17746422842.0,
+        "gated_sse": 17711570623.0,
+        "always_psnr_db": 39.14118275353898,
+        "gated_psnr_db": 39.14972025371263
+      },
+      "source_free_rgb_sha256": "f0da9aa91462c5111dc406eb3627fb2339d2fffc3f0ea33a6684fdd429bca02b"
+    },
+    {
+      "source": "project dataset videos/02_fast_action.mp4",
+      "source_sha256": "f64d0c91d11e3a7154a7c6a899604f6d4cdea8216d9bd6272c50bf0e92f4f832",
+      "source_bytes": 20282425,
+      "baseline": "runs/rate_sweep_2026_10_09/02_fast_action/20pct/av1/02_fast_action_av1_bt709.neura",
+      "baseline_sha256": "c9c3e355afdeb69a830a875ee8a3a237e586416ebbaf670297ab163cb377683c",
+      "baseline_bytes": 4038608,
+      "archive": "runs/fitted_filter_2026_11_12/02_fast_action/02_fast_action_fitted_filter.neura",
+      "archive_sha256": "7a5e8bfc022bf2771885f97b34eec890d3b1a8509fcd582ad5d8cf5f942567b9",
+      "bytes": 4039056,
+      "extra_bytes": 448,
+      "target_bytes": 4056485,
+      "within_ceiling": true,
+      "source_size_ratio": 0.19914068460748652,
+      "baseline_psnr_db": 33.53122824040394,
+      "candidate_psnr_db": 33.5421355438025,
+      "psnr_gain_db": 0.010907303398560941,
+      "vmaf_change": 0.010745571111101526,
+      "ssim_change": 1.6842222222201997e-05,
+      "added_p95_decode_ms": 104.92807998671199,
+      "fitting": {
+        "samples_per_channel": 465120,
+        "sampled_frames": 57,
+        "seconds": 5.648655500001041,
+        "coefficients": [
+          [
+            -136,
+            508,
+            -398,
+            339,
+            2851,
+            1015,
+            -160,
+            643,
+            -561,
+            -97
+          ],
+          [
+            -133,
+            497,
+            -401,
+            339,
+            2877,
+            1013,
+            -182,
+            662,
+            -574,
+            7
+          ],
+          [
+            -149,
+            503,
+            -384,
+            363,
+            2848,
+            997,
+            -152,
+            606,
+            -533,
+            -74
+          ]
+        ]
+      },
+      "selection": {
+        "selected_frames": 343,
+        "frames": 450,
+        "base_sse": 80726530858.0,
+        "always_sse": 80563015955.0,
+        "gated_sse": 80524040606.0,
+        "always_psnr_db": 33.54003397466434,
+        "gated_psnr_db": 33.5421355438025
+      },
+      "source_free_rgb_sha256": "ea041428a9087c62c97456965d30a87998d5954418951e02ae6933d5b45a34ec"
+    },
+    {
+      "source": "project dataset videos/03_camera_pan.mp4",
+      "source_sha256": "08ec96e67315c412724c28e7ec3b6cc6ca32497dfc7473a080e5d0cf4f59433b",
+      "source_bytes": 4198887,
+      "baseline": "runs/rate_sweep_tail_2026_10_11/03_camera_pan/20pct/av1/03_camera_pan_av1_bt709.neura",
+      "baseline_sha256": "b2c70d361878ac15ece0d2d72bda9d50d52721fcac1efc327ddb06891839afef",
+      "baseline_bytes": 833123,
+      "archive": "runs/fitted_filter_2026_11_12/03_camera_pan/03_camera_pan_fitted_filter.neura",
+      "archive_sha256": "2d7b8ac50c2d694e163513e2901f6cbf4ccdc107e38b4f7ba6ea75393402f617",
+      "bytes": 833572,
+      "extra_bytes": 449,
+      "target_bytes": 839777,
+      "within_ceiling": true,
+      "source_size_ratio": 0.19852213217455006,
+      "baseline_psnr_db": 40.38772469247168,
+      "candidate_psnr_db": 40.39185448912473,
+      "psnr_gain_db": 0.004129796653053575,
+      "vmaf_change": -0.10265122888891653,
+      "ssim_change": -1.3466666665129523e-06,
+      "added_p95_decode_ms": 91.27082000486554,
+      "fitting": {
+        "samples_per_channel": 465120,
+        "sampled_frames": 57,
+        "seconds": 5.875020300009055,
+        "coefficients": [
+          [
+            -259,
+            498,
+            -201,
+            376,
+            3087,
+            603,
+            -86,
+            466,
+            -384,
+            -42
+          ],
+          [
+            -207,
+            475,
+            -174,
+            335,
+            3186,
+            467,
+            -107,
+            410,
+            -290,
+            -4
+          ],
+          [
+            -292,
+            633,
+            -195,
+            404,
+            2988,
+            523,
+            -76,
+            422,
+            -318,
+            -13
+          ]
+        ]
+      },
+      "selection": {
+        "selected_frames": 262,
+        "frames": 450,
+        "base_sse": 16648175457.0,
+        "always_sse": 16707898656.0,
+        "gated_sse": 16632351885.0,
+        "always_psnr_db": 40.372172812237665,
+        "gated_psnr_db": 40.39185448912473
+      },
+      "source_free_rgb_sha256": "36756754c885d9da8f27d9d877d07ee3928da79953daa4e69cbf31aa43947a94"
+    },
+    {
+      "source": "project dataset videos/04_dark_scene.mp4",
+      "source_sha256": "71e144e2c42648244723971a3887c24b8a62b2f168f5d318bf9c3e443742af44",
+      "source_bytes": 1580028,
+      "baseline": "runs/rate_sweep_tail_2026_10_11/04_dark_scene/20pct/av1/04_dark_scene_av1_bt709.neura",
+      "baseline_sha256": "74055918d13f4450bafb4c83bef1927402e00214a38fbe14b23d2a0b02e58e3a",
+      "baseline_bytes": 313851,
+      "archive": "runs/fitted_filter_2026_11_12/04_dark_scene/04_dark_scene_fitted_filter.neura",
+      "archive_sha256": "5d984ff51ce8d7bb0904464d5bf3cf65c271a0c60d31ba15e754bb211674e632",
+      "bytes": 314284,
+      "extra_bytes": 433,
+      "target_bytes": 316005,
+      "within_ceiling": true,
+      "source_size_ratio": 0.19891039905621927,
+      "baseline_psnr_db": 41.21378134826584,
+      "candidate_psnr_db": 41.23595360527601,
+      "psnr_gain_db": 0.022172257010169005,
+      "vmaf_change": -0.6247550160000088,
+      "ssim_change": 5.373333333391628e-06,
+      "added_p95_decode_ms": 135.50007499288768,
+      "fitting": {
+        "samples_per_channel": 383520,
+        "sampled_frames": 47,
+        "seconds": 4.394517900014762,
+        "coefficients": [
+          [
+            -536,
+            1000,
+            -396,
+            1189,
+            1982,
+            861,
+            -473,
+            743,
+            -281,
+            -60
+          ],
+          [
+            -569,
+            1060,
+            -567,
+            1132,
+            2040,
+            1049,
+            -396,
+            665,
+            -317,
+            -8
+          ],
+          [
+            -672,
+            1396,
+            -746,
+            1215,
+            1830,
+            1068,
+            -429,
+            562,
+            -157,
+            -29
+          ]
+        ]
+      },
+      "selection": {
+        "selected_frames": 284,
+        "frames": 375,
+        "base_sse": 11470430892.0,
+        "always_sse": 11422408752.0,
+        "gated_sse": 11412019550.0,
+        "always_psnr_db": 41.23200170128993,
+        "gated_psnr_db": 41.23595360527601
+      },
+      "source_free_rgb_sha256": "5cad8a2f1435f43edd55e5fdb7ecb7f23b8073ad1507aa9b70ca6fb7e4d0f0d8"
+    },
+    {
+      "source": "project dataset videos/06_animation.mp4",
+      "source_sha256": "162bfcc3db377cf266a6cbe68d7ad5d0c4ab9b6e771198ac924850fa1b02e502",
+      "source_bytes": 3880129,
+      "baseline": "runs/rate_sweep_tail_2026_10_11/06_animation/20pct/av1/06_animation_av1_bt709.neura",
+      "baseline_sha256": "170019f26f763005d179b0e4cda143fe95b4537206f3357693f45ba7c171c6ae",
+      "baseline_bytes": 774001,
+      "archive": "runs/fitted_filter_2026_11_12/06_animation/06_animation_fitted_filter.neura",
+      "archive_sha256": "3f2ea152a5287147dd711b90197cfce5051b14dcf85436769a76d02bad8d5673",
+      "bytes": 774434,
+      "extra_bytes": 433,
+      "target_bytes": 776025,
+      "within_ceiling": true,
+      "source_size_ratio": 0.19958975590759997,
+      "baseline_psnr_db": 39.91781942468128,
+      "candidate_psnr_db": 39.9217816823517,
+      "psnr_gain_db": 0.0039622576704232415,
+      "vmaf_change": -0.13742608888888697,
+      "ssim_change": -1.38888888900901e-06,
+      "added_p95_decode_ms": 126.43543001031503,
+      "fitting": {
+        "samples_per_channel": 367200,
+        "sampled_frames": 45,
+        "seconds": 3.3321653999737464,
+        "coefficients": [
+          [
+            -146,
+            359,
+            -43,
+            493,
+            3109,
+            332,
+            -244,
+            481,
+            -246,
+            -30
+          ],
+          [
+            -154,
+            341,
+            -161,
+            410,
+            3196,
+            426,
+            -263,
+            577,
+            -273,
+            -21
+          ],
+          [
+            -258,
+            456,
+            -210,
+            547,
+            3104,
+            461,
+            -315,
+            584,
+            -270,
+            -46
+          ]
+        ]
+      },
+      "selection": {
+        "selected_frames": 180,
+        "frames": 360,
+        "base_sse": 14840453008.0,
+        "always_sse": 14863029933.0,
+        "gated_sse": 14826919591.0,
+        "always_psnr_db": 39.91121748116274,
+        "gated_psnr_db": 39.9217816823517
+      },
+      "source_free_rgb_sha256": "cab660a41f4d9eb17f38cd0a3c2fd2238bbbc01801eb169c028391fa2d366a13"
+    }
+  ]
+}

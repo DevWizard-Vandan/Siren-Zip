@@ -65,9 +65,11 @@ class SplitComparisonView(QWidget):
             py_max = max(py_min + 1, min(orig_h, int(((viewport.y_max + 1.0) / 2.0) * orig_h)))
 
             cropped = discrete_full_frame[py_min:py_max, px_min:px_max]
-            # Nearest neighbor scaling to show discrete pixels at high zoom
+            # Preserve source detail at normal viewing size; expose source
+            # pixels only when the user zooms beyond the stored grid.
             target_h, target_w, _ = siren_rgb.shape
-            resized = cv2.resize(cropped, (target_w, target_h), interpolation=cv2.INTER_NEAREST)
+            interpolation = cv2.INTER_NEAREST if self.zoom_factor > 2.0 else cv2.INTER_AREA
+            resized = cv2.resize(cropped, (target_w, target_h), interpolation=interpolation)
             if not resized.flags['C_CONTIGUOUS']:
                 resized = np.ascontiguousarray(resized)
             self.discrete_rgb = resized

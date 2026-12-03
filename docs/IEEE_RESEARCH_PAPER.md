@@ -1,10 +1,12 @@
-# Siren-Zip: Continuous Spatio-Temporal Implicit Neural Video Codec with Neural GOP Auto-Chunking, Master Clock A/V Synchrony, and Dynamic Viewport Culling
+# Historical research draft
 
-**Vandan Patel et al.**  
-*Department of Computer Science & Engineering*  
-*IEEE Transactions on Multimedia / Pattern Analysis and Machine Intelligence (Preprint)*
+**Continuous Spatio-Temporal Implicit Neural Video Codec with Neural GOP Auto-Chunking, Master Clock A/V Synchrony, and Dynamic Viewport Culling**
 
----
+> This document retains the early neural-codec proposal and the draft results as historical records. Use the current manuscript and measured results for citations. The old claims about continuous spatial reconstruction, source-quality 4K, and zero A/V drift remain unverified.
+
+[Current manuscript](siren_zip_paper/README.md) · [Measured results](research/results/QUALITY_RESULTS.md)
+
+The original draft credits Vandan Patel et al.
 
 ## 📄 Abstract
 Traditional video compression architectures (H.264, HEVC, AV1) parameterize moving visual signals as discrete grids of quantized pixels sampled over discrete time frames. Consequently, high-resolution rendering suffers from irreversible macroblocking under high compression, spatial pixellation under continuous magnification, and temporal stutter during frame-rate extrapolation. In this paper, we propose **Siren-Zip**, a continuous multimedia compression framework that parameterizes arbitrary multi-hour video streams as continuous, differentiable neural manifolds:
@@ -41,12 +43,9 @@ In this work, we present **Siren-Zip 2.0**, an end-to-end continuous neural vide
 
 ## III. Proposed Architecture & Mathematical Formulation
 
-```
-                                SIREN-ZIP ARCHITECTURE
-┌──────────────────────────┐    ┌──────────────────────────┐    ┌──────────────────────────┐
-│ (x, y, t) Coordinates    │───►│ Anisotropic SIREN Layers │───►│ INT8 Quantized Container │
-│ x, y, t ∈ [-1.0, 1.0]^3  │    │ ω_xy = 30.0, ω_t = 10.0  │    │ .neura 2.0 Binary Format │
-└──────────────────────────┘    └──────────────────────────┘    └──────────────────────────┘
+```mermaid
+flowchart LR
+    A["Coordinate query"] --> B["Chunk model"] --> C["RGB reconstruction"]
 ```
 
 ### A. Anisotropic Spatio-Temporal Sine Layer
@@ -90,20 +89,15 @@ $$\text{ACES}(x) = \text{clamp}\left(\frac{x(2.51x + 0.03)}{x(2.43x + 0.59) + 0.
 
 ## V. Experimental Results & Benchmarks
 
-```
-                COMPRESSION & FIDELITY SUMMARY (1080p FULL HD)
-┌───────────────────────────────────┬──────────────┬──────────────┬──────────────┐
-│ Metric                            │ Raw 1080p    │ H.264 MP4    │ Siren-Zip    │
-├───────────────────────────────────┼──────────────┼──────────────┼──────────────┤
-│ Storage Size                      │ 18,438.6 MB  │ 9,075.0 KB   │ 3,478.3 KB   │
-│ Compression Ratio vs Raw          │ 1.0x         │ 2,031.8x     │ 5,428.3x     │
-│ Space Savings vs Compressed H.264 │ Baseline     │ Baseline     │ 61.5% Saved  │
-│ Reconstruction PSNR               │ ∞            │ Reference    │ 35.30 dB     │
-│ Reconstruction SSIM               │ 1.0000       │ Reference    │ 0.8695       │
-│ Spatial Resolution Continuity     │ Discrete     │ Discrete     │ Continuous   │
-│ A/V Lip-Sync Clock Drift          │ Periodic     │ Periodic     │ 0.0000 ms    │
-└───────────────────────────────────┴──────────────┴──────────────┴──────────────┘
-```
+| Metric | Raw 1080p | H.264 MP4 | Siren-Zip |
+| --- | --- | --- | --- |
+| Storage Size | 18,438.6 MB | 9,075.0 KB | 3,478.3 KB |
+| Compression Ratio vs Raw | 1.0x | 2,031.8x | 5,428.3x |
+| Space Savings vs Compressed H.264 | Baseline | Baseline | 61.5% Saved |
+| Reconstruction PSNR | ∞ | Reference | 35.30 dB |
+| Reconstruction SSIM | 1.0000 | Reference | 0.8695 |
+| Spatial Resolution Continuity | Discrete | Discrete | Continuous |
+| A/V Lip-Sync Clock Drift | Periodic | Periodic | 0.0000 ms |
 
 ### A. 4K UHD (3840x2160) Stress-Test Results
 * **4K Bits-Per-Pixel (BPP):** **`0.011928 bpp`** (vs H.264 $\approx 0.035000\text{ bpp}$, $2.9\times$ higher bit-efficiency).

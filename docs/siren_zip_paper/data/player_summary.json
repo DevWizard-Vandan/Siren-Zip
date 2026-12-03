@@ -1,0 +1,363 @@
+{
+  "config": {
+    "protocol_sha256": "8b62fadb69276dcef9f3ef0fc7c5b2043fbeba57e0c7466137aab11e3750d811",
+    "cases": [
+      {
+        "name": "faces_av1_cpu",
+        "archive": "runs/rate_sweep_2026_10_09/01_faces_speech/20pct/av1/01_faces_speech_av1_bt709.neura",
+        "device": "cpu",
+        "archive_sha256": "4c2a9bad5df8362319e049f602d5e4c49f48a7d5380307b439ea6182263ff9e8"
+      },
+      {
+        "name": "Johnny_av1_cpu",
+        "archive": "runs/heldout_2026_11_12/Johnny/20pct/Johnny_av1.neura",
+        "device": "cpu",
+        "archive_sha256": "8840ae80be4b085ce985afd903e42fd2d6723912324e00909979d35b893be343"
+      },
+      {
+        "name": "KristenAndSara_av1_cpu",
+        "archive": "runs/heldout_2026_11_12/KristenAndSara/20pct/KristenAndSara_av1.neura",
+        "device": "cpu",
+        "archive_sha256": "43b4ccd3aebf3ee6961ecf015e366bf5b75a7c288c361c16fc350f4414b4f090"
+      },
+      {
+        "name": "hybrid_cuda",
+        "archive": "shangchi_13s_hybrid_mvp.neura",
+        "device": "cuda",
+        "archive_sha256": "12df181f5e76bddc136ffe5e51b2c275aae640d943942d4976f9246e48734b73"
+      },
+      {
+        "name": "hybrid_cpu",
+        "archive": "shangchi_13s_hybrid_mvp.neura",
+        "device": "cpu",
+        "archive_sha256": "12df181f5e76bddc136ffe5e51b2c275aae640d943942d4976f9246e48734b73"
+      }
+    ],
+    "measurement_script_sha256": "395bc2cc621a74271b6950e699deacbb49d7dd394f919389f1fa08f659eb1367",
+    "player_script_sha256": "25baabc8e26a9bc64196d8bb520f12da07ac03d38bece31265b9efedd724ac51",
+    "qt_platform": "offscreen"
+  },
+  "complete": true,
+  "results": [
+    {
+      "name": "faces_av1_cpu",
+      "receipt": "runs/player_sessions_2026_11_12/final/faces_av1_cpu.json",
+      "receipt_sha256": "30e13274e91ab58c4c1dcbcac3af23fa74b53073b9f2a7a5eeddc7fe02f8fd52",
+      "complete": true,
+      "error": null,
+      "archive": "runs/rate_sweep_2026_10_09/01_faces_speech/20pct/av1/01_faces_speech_av1_bt709.neura",
+      "archive_sha256": "4c2a9bad5df8362319e049f602d5e4c49f48a7d5380307b439ea6182263ff9e8",
+      "baseline": null,
+      "geometry": {
+        "fps_den": 1001,
+        "fps_num": 24000,
+        "frames": 360,
+        "height": 1080,
+        "width": 1920
+      },
+      "base_only": false,
+      "neural_device": "cpu",
+      "model_present": false,
+      "platform": "offscreen",
+      "script_entry_to_first_submission_ms": 1900.2504000090994,
+      "window_construction_ms": 47.13570000603795,
+      "playback_wall_seconds": 15.469261700025527,
+      "source_frames": 360,
+      "unique_submitted_frames": 359,
+      "unsubmitted_frames": 1,
+      "unique_widget_paint_frames": 359,
+      "first_submitted_frame": 0,
+      "last_submitted_frame": 359,
+      "submit_ms_p50": 4.135999974096194,
+      "submit_ms_p95": 5.092490016249939,
+      "presentation_interval_ms_p95": 63.90952500078129,
+      "audio_position_minus_frame_pts_ms_p50": -3.5833333333321207,
+      "audio_position_minus_frame_pts_ms_p95": 30.52083333333394,
+      "seeks": [
+        {
+          "frame": 239,
+          "response_ms": 45.83349998574704
+        },
+        {
+          "frame": 359,
+          "response_ms": 173.53169998386875
+        },
+        {
+          "frame": 239,
+          "response_ms": 46.815699985018
+        }
+      ],
+      "close_ms": 21.768199978396297,
+      "worker_stopped": true,
+      "sampled_peak_rss_bytes": 595632128,
+      "process_peak_working_set_bytes": 613842944,
+      "torch_peak_cuda_allocated_bytes": 0,
+      "environment": {
+        "python": "3.11.9",
+        "platform": "Windows-10-10.0.26300-SP0",
+        "qt": "6.11.2",
+        "torch": "2.5.1+cu121",
+        "opencv": "5.0.0",
+        "psutil": "7.2.2",
+        "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+      },
+      "scope": "Fresh process, OS file cache uncontrolled; Qt submissions/paint events include scaling, GUI event loop and audio playback when present; offscreen mode excludes monitor presentation; audio position is a player-clock estimate; memory samples every 20 ms and process peak working set; CUDA memory is PyTorch allocations only"
+    },
+    {
+      "name": "Johnny_av1_cpu",
+      "receipt": "runs/player_sessions_2026_11_12/final/Johnny_av1_cpu.json",
+      "receipt_sha256": "220ab8c2f70cfaaf445140e8975b4e39ed911df3bd11709497d72563ddd1b68a",
+      "complete": true,
+      "error": null,
+      "archive": "runs/heldout_2026_11_12/Johnny/20pct/Johnny_av1.neura",
+      "archive_sha256": "8840ae80be4b085ce985afd903e42fd2d6723912324e00909979d35b893be343",
+      "baseline": null,
+      "geometry": {
+        "fps_den": 1,
+        "fps_num": 60,
+        "frames": 601,
+        "height": 720,
+        "width": 1280
+      },
+      "base_only": false,
+      "neural_device": "cpu",
+      "model_present": false,
+      "platform": "offscreen",
+      "script_entry_to_first_submission_ms": 1904.2724999890197,
+      "window_construction_ms": 49.966499995207414,
+      "playback_wall_seconds": 10.116842100018403,
+      "source_frames": 601,
+      "unique_submitted_frames": 600,
+      "unsubmitted_frames": 1,
+      "unique_widget_paint_frames": 600,
+      "first_submitted_frame": 0,
+      "last_submitted_frame": 600,
+      "submit_ms_p50": 1.8002500000875443,
+      "submit_ms_p95": 2.2561100078746676,
+      "presentation_interval_ms_p95": 24.443859994062223,
+      "audio_position_minus_frame_pts_ms_p50": null,
+      "audio_position_minus_frame_pts_ms_p95": null,
+      "seeks": [
+        {
+          "frame": 300,
+          "response_ms": 398.18399999057874
+        },
+        {
+          "frame": 600,
+          "response_ms": 685.8233000093605
+        },
+        {
+          "frame": 300,
+          "response_ms": 413.81390002788976
+        }
+      ],
+      "close_ms": 38.63389999605715,
+      "worker_stopped": true,
+      "sampled_peak_rss_bytes": 519479296,
+      "process_peak_working_set_bytes": 525942784,
+      "torch_peak_cuda_allocated_bytes": 0,
+      "environment": {
+        "python": "3.11.9",
+        "platform": "Windows-10-10.0.26300-SP0",
+        "qt": "6.11.2",
+        "torch": "2.5.1+cu121",
+        "opencv": "5.0.0",
+        "psutil": "7.2.2",
+        "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+      },
+      "scope": "Fresh process, OS file cache uncontrolled; Qt submissions/paint events include scaling, GUI event loop and audio playback when present; offscreen mode excludes monitor presentation; audio position is a player-clock estimate; memory samples every 20 ms and process peak working set; CUDA memory is PyTorch allocations only"
+    },
+    {
+      "name": "KristenAndSara_av1_cpu",
+      "receipt": "runs/player_sessions_2026_11_12/final/KristenAndSara_av1_cpu.json",
+      "receipt_sha256": "0b78a6eb7441507ae1c7c3036ebdb3ab88f55813c027f5902ad535cb21e2f1d3",
+      "complete": true,
+      "error": null,
+      "archive": "runs/heldout_2026_11_12/KristenAndSara/20pct/KristenAndSara_av1.neura",
+      "archive_sha256": "43b4ccd3aebf3ee6961ecf015e366bf5b75a7c288c361c16fc350f4414b4f090",
+      "baseline": null,
+      "geometry": {
+        "fps_den": 1,
+        "fps_num": 60,
+        "frames": 601,
+        "height": 720,
+        "width": 1280
+      },
+      "base_only": false,
+      "neural_device": "cpu",
+      "model_present": false,
+      "platform": "offscreen",
+      "script_entry_to_first_submission_ms": 1887.18869999866,
+      "window_construction_ms": 41.075099987210706,
+      "playback_wall_seconds": 10.113303999998607,
+      "source_frames": 601,
+      "unique_submitted_frames": 600,
+      "unsubmitted_frames": 1,
+      "unique_widget_paint_frames": 600,
+      "first_submitted_frame": 0,
+      "last_submitted_frame": 600,
+      "submit_ms_p50": 1.75344999297522,
+      "submit_ms_p95": 2.17487499321578,
+      "presentation_interval_ms_p95": 24.567189998924732,
+      "audio_position_minus_frame_pts_ms_p50": null,
+      "audio_position_minus_frame_pts_ms_p95": null,
+      "seeks": [
+        {
+          "frame": 300,
+          "response_ms": 438.3129999914672
+        },
+        {
+          "frame": 600,
+          "response_ms": 799.3066000053659
+        },
+        {
+          "frame": 300,
+          "response_ms": 444.2521999881137
+        }
+      ],
+      "close_ms": 43.67309997905977,
+      "worker_stopped": true,
+      "sampled_peak_rss_bytes": 525467648,
+      "process_peak_working_set_bytes": 531005440,
+      "torch_peak_cuda_allocated_bytes": 0,
+      "environment": {
+        "python": "3.11.9",
+        "platform": "Windows-10-10.0.26300-SP0",
+        "qt": "6.11.2",
+        "torch": "2.5.1+cu121",
+        "opencv": "5.0.0",
+        "psutil": "7.2.2",
+        "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+      },
+      "scope": "Fresh process, OS file cache uncontrolled; Qt submissions/paint events include scaling, GUI event loop and audio playback when present; offscreen mode excludes monitor presentation; audio position is a player-clock estimate; memory samples every 20 ms and process peak working set; CUDA memory is PyTorch allocations only"
+    },
+    {
+      "name": "hybrid_cuda",
+      "receipt": "runs/player_sessions_2026_11_12/final/hybrid_cuda.json",
+      "receipt_sha256": "b0ed26d3821a8ea39546b1bba283c08b10d3226e4308c71efdfc3ca31effe783",
+      "complete": true,
+      "error": null,
+      "archive": "shangchi_13s_hybrid_mvp.neura",
+      "archive_sha256": "12df181f5e76bddc136ffe5e51b2c275aae640d943942d4976f9246e48734b73",
+      "baseline": null,
+      "geometry": {
+        "fps_den": 1001,
+        "fps_num": 24000,
+        "frames": 332,
+        "height": 540,
+        "width": 960
+      },
+      "base_only": false,
+      "neural_device": "cuda",
+      "model_present": true,
+      "platform": "offscreen",
+      "script_entry_to_first_submission_ms": 2065.574399981415,
+      "window_construction_ms": 125.4748999781441,
+      "playback_wall_seconds": 14.486507800000254,
+      "source_frames": 332,
+      "unique_submitted_frames": 332,
+      "unsubmitted_frames": 0,
+      "unique_widget_paint_frames": 332,
+      "first_submitted_frame": 0,
+      "last_submitted_frame": 331,
+      "submit_ms_p50": 1.6517500043846667,
+      "submit_ms_p95": 2.0619700007955544,
+      "presentation_interval_ms_p95": 63.50264999491628,
+      "audio_position_minus_frame_pts_ms_p50": -3.45833333333303,
+      "audio_position_minus_frame_pts_ms_p95": 31.25,
+      "seeks": [
+        {
+          "frame": 211,
+          "response_ms": 65.26259999372996
+        },
+        {
+          "frame": 331,
+          "response_ms": 107.14690000168048
+        },
+        {
+          "frame": 211,
+          "response_ms": 86.07170000323094
+        }
+      ],
+      "close_ms": 11.608000000705943,
+      "worker_stopped": true,
+      "sampled_peak_rss_bytes": 881184768,
+      "process_peak_working_set_bytes": 885768192,
+      "torch_peak_cuda_allocated_bytes": 277795328,
+      "environment": {
+        "python": "3.11.9",
+        "platform": "Windows-10-10.0.26300-SP0",
+        "qt": "6.11.2",
+        "torch": "2.5.1+cu121",
+        "opencv": "5.0.0",
+        "psutil": "7.2.2",
+        "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+      },
+      "scope": "Fresh process, OS file cache uncontrolled; Qt submissions/paint events include scaling, GUI event loop and audio playback when present; offscreen mode excludes monitor presentation; audio position is a player-clock estimate; memory samples every 20 ms and process peak working set; CUDA memory is PyTorch allocations only"
+    },
+    {
+      "name": "hybrid_cpu",
+      "receipt": "runs/player_sessions_2026_11_12/final/hybrid_cpu.json",
+      "receipt_sha256": "d5585125d9a5c79cda93febb5f3cda97768629abddf625a7c82f630d6a0f6c94",
+      "complete": true,
+      "error": null,
+      "archive": "shangchi_13s_hybrid_mvp.neura",
+      "archive_sha256": "12df181f5e76bddc136ffe5e51b2c275aae640d943942d4976f9246e48734b73",
+      "baseline": null,
+      "geometry": {
+        "fps_den": 1001,
+        "fps_num": 24000,
+        "frames": 332,
+        "height": 540,
+        "width": 960
+      },
+      "base_only": false,
+      "neural_device": "cpu",
+      "model_present": true,
+      "platform": "offscreen",
+      "script_entry_to_first_submission_ms": 1942.580500006443,
+      "window_construction_ms": 58.393499988596886,
+      "playback_wall_seconds": 14.519097299984423,
+      "source_frames": 332,
+      "unique_submitted_frames": 106,
+      "unsubmitted_frames": 226,
+      "unique_widget_paint_frames": 106,
+      "first_submitted_frame": 0,
+      "last_submitted_frame": 331,
+      "submit_ms_p50": 1.9560499931685627,
+      "submit_ms_p95": 3.329025006678421,
+      "presentation_interval_ms_p95": 187.7202200004831,
+      "audio_position_minus_frame_pts_ms_p50": 175.25,
+      "audio_position_minus_frame_pts_ms_p95": 222.2,
+      "seeks": [
+        {
+          "frame": 211,
+          "response_ms": 233.2211000029929
+        },
+        {
+          "frame": 331,
+          "response_ms": 295.3914999961853
+        },
+        {
+          "frame": 211,
+          "response_ms": 211.66999998968095
+        }
+      ],
+      "close_ms": 116.87310002162121,
+      "worker_stopped": true,
+      "sampled_peak_rss_bytes": 872833024,
+      "process_peak_working_set_bytes": 879976448,
+      "torch_peak_cuda_allocated_bytes": 0,
+      "environment": {
+        "python": "3.11.9",
+        "platform": "Windows-10-10.0.26300-SP0",
+        "qt": "6.11.2",
+        "torch": "2.5.1+cu121",
+        "opencv": "5.0.0",
+        "psutil": "7.2.2",
+        "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+      },
+      "scope": "Fresh process, OS file cache uncontrolled; Qt submissions/paint events include scaling, GUI event loop and audio playback when present; offscreen mode excludes monitor presentation; audio position is a player-clock estimate; memory samples every 20 ms and process peak working set; CUDA memory is PyTorch allocations only"
+    }
+  ]
+}

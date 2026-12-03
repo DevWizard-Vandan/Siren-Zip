@@ -1,0 +1,56 @@
+{
+  "config": {
+    "schema": 1,
+    "date": "2026-10-09",
+    "inventory_sha256": "0ef1c7c3a2bb2b003025aaa2f5c2a2b545f7fdaa9909bff1d94a3a5292fd86a0",
+    "clips": [
+      "01_faces_speech"
+    ],
+    "frame_limit": 12,
+    "conversion": "native decoded YUV420 samples, no rescaling or rate conversion"
+  },
+  "results": [
+    {
+      "source": "project dataset videos/01_faces_speech.mp4",
+      "source_sha256": "0a44605797704b3ac1f578f39d53aca4da9c5beff92fc89dc6a12bbe88f36a9d",
+      "source_bytes": 3548985,
+      "raw_path": "datasets/dcvc_smoke_2026_10_09/01_faces_speech.yuv",
+      "raw_sha256": "29a05b28039e19cb76f3404323e0f204266f7b01eebdb112f5311550e549c04e",
+      "raw_bytes": 37324800,
+      "native_width": 1920,
+      "native_height": 1080,
+      "frames": 12,
+      "source_frames": 360,
+      "fps_num": 24000,
+      "fps_den": 1001,
+      "color": "8-bit limited-range BT.709 YUV420",
+      "all_selected_samples_identical": true,
+      "ffmpeg_command": [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-threads",
+        "4",
+        "-n",
+        "-i",
+        "project dataset videos/01_faces_speech.mp4",
+        "-map",
+        "0:v:0",
+        "-an",
+        "-sn",
+        "-dn",
+        "-frames:v",
+        "12",
+        "-pix_fmt",
+        "yuv420p",
+        "-fps_mode",
+        "passthrough",
+        "-f",
+        "rawvideo",
+        "datasets/dcvc_smoke_2026_10_09/01_faces_speech.yuv"
+      ],
+      "use": "partial-clip runtime smoke; not rate comparison"
+    }
+  ],
+  "limitations": "Raw intermediate size is not the storage-savings denominator; use original compressed source bytes"
+}

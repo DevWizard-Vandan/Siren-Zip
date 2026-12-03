@@ -1,0 +1,604 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage{cite,amsmath,amssymb,graphicx,booktabs,tabularx,url,tikz}
+\usepackage{balance}
+\usetikzlibrary{positioning,arrows.meta}
+\newcommand{\neura}{\texttt{.neura}}
+\graphicspath{{images/}}
+\renewcommand{\IEEEkeywordsname}{Keywords}
+\makeatletter
+\newcommand{\linebreakand}{%
+  \end{@IEEEauthorhalign}
+  \hfill\mbox{}\par
+  \mbox{}\hfill\begin{@IEEEauthorhalign}}
+\makeatother
+\begin{document}
+\title{Siren-Zip: Evaluating Hybrid Neural Video Archives under Complete Storage Budgets}
+\author{
+\IEEEauthorblockN{Vandan Sharma}
+\IEEEauthorblockA{\textit{Computer Science Engineering (AI\&ML)}\\
+\textit{Vishwakarma Institute of Technology}\\
+Pune, India\\
+sharma.vandan24@vit.edu}
+\and
+\IEEEauthorblockN{Aksh Upase}
+\IEEEauthorblockA{\textit{Computer Science Engineering (AI\&ML)}\\
+\textit{Vishwakarma Institute of Technology}\\
+Pune, India\\
+aksh.upase24@vit.edu}
+\linebreakand
+\IEEEauthorblockN{Prathamesh Upase}
+\IEEEauthorblockA{\textit{Computer Science Engineering (AI\&ML)}\\
+\textit{Vishwakarma Institute of Technology}\\
+Pune, India\\
+prathamesh.upase24@vit.edu}
+\and
+\IEEEauthorblockN{Om Tundurwar}
+\IEEEauthorblockA{\textit{Computer Science Engineering (AI\&ML)}\\
+\textit{Vishwakarma Institute of Technology}\\
+Pune, India\\
+om.tundurwar24@vit.edu}}
+\maketitle
+\raggedbottom
+\begin{abstract}
+A video archive that stores learned parameters must account for its audio,
+models and container alongside its video payload. Siren-Zip investigates this
+requirement through a reproducible SDR archival prototype and a comparison
+viewer. We evaluate a conventional base with a small learned correction,
+native AV1 and HEVC references, an established DCVC-RT neural baseline, and
+two charged correction experiments. A frozen four-budget study records 56
+requested conventional cases across seven compressed source clips, including
+37 successful points and explicit infeasible, unsupported and failed cases.
+AV1 scores higher than HEVC on all 18 successful paired cases under shared
+storage ceilings. Twenty DCVC-RT bitstreams provide 7,980 independently audited
+reconstructed frames, with 265.7 MB of supplied model dependencies accounted
+for separately from coding-payload curves. A 64-byte fitted RGB postfilter
+gains only 0.002--0.022 dB and lowers VMAF on four of five development clips.
+Successful audio-bearing references preserve identical decoded audio samples.
+The experiments show why correction gains over an unchanged base cannot
+establish a compression advantage. The prototype supports direct archive
+playback, while the combined target of at most 30\% storage, native geometry
+and source-equivalent visual quality remains open.
+\end{abstract}
+\begin{IEEEkeywords}
+neural video compression, hybrid archives, rate--distortion evaluation,
+complete storage accounting, audio preservation, reproducibility
+\end{IEEEkeywords}
+
+\section{Introduction}
+Already-compressed video has removed much of its straightforward spatial and
+temporal redundancy. Further storage reduction must therefore be judged by
+reconstructed quality and decoding cost. The denominator matters too.
+Comparing against raw pixels answers a different question from replacing the
+compressed file that a user currently stores.
+
+Siren-Zip targets a self-contained archive at most 30\% of the compressed
+source while retaining its audio and native-resolution visual quality. The
+experimental hybrid stores a conventional video base, copied audio, optional
+correction parameters and frame-selection information. Its player decodes the
+archive directly and optionally displays the recorded source alongside it.
+
+The core question is whether a correction earns its storage allocation when
+a conventional encoder receives the same complete byte ceiling. We examine
+how resolution, color conversion, model dependencies and playback scope affect
+that comparison. A correction can improve its own base while the same bytes
+would improve the base encoder more.
+
+We provide three evaluation outputs: versioned profiles with bounded payload
+checks, explicit SDR conversion and exact decoded-audio audits; conventional
+and established neural references with actual complete sizes and retained
+failures; and correction screens with frozen protocols and independently
+decoded results. Together, they define a reproducible basis for assessing the
+current prototype and choosing subsequent improvements.
+
+\section{Related Work}
+NeRV represents a video through a network that maps a frame index to an entire
+RGB image \cite{nerv}. This distinction is relevant to Siren-Zip's earlier
+frame-based path. Producing a raster frame and resizing it does not establish
+reconstruction of unobserved native spatial detail. We compare outputs at
+their actual working resolution and separately after the documented
+enlargement to native geometry.
+
+NVRC studies compression of neural video representations through joint
+quantization and hierarchical parameter coding \cite{nvrc}. Its treatment of
+representation parameters motivates accounting for every dependency. In a
+short archival clip, even a useful shared network can be much larger than the
+compressed source. Shared-model coding payloads and standalone storage must
+be reported under explicit assumptions.
+
+DCVC-RT addresses practical neural video coding through architectural and
+operational efficiency \cite{dcvcrt}. We reproduce actual bitstream generation
+and decoding from a pinned authors' implementation as an established neural
+reference. Our local runtime uses its PyTorch CUDA fallback without the
+published fused-kernel implementation. The authors' speed figures consequently
+do not describe our reproduction.
+
+The general base-plus-enhancement structure has established precedents.
+MPEG-5 Part 2 LCEVC specifies a base stream with an additional enhancement
+stream \cite{lcevc}. AV1 includes restoration filtering, including Wiener
+filtering \cite{av1}. Storing an external fitted spatial filter is a component
+experiment with close prior art. A new extension, a per-frame choice, or a
+generic enhancement layer cannot by itself establish a new compression
+principle.
+
+We use VMAF as a predicted perceptual metric and float SSIM as a complementary
+structural measure \cite{vmaf,ssim}. Each answers a narrower question than a
+properly designed subjective viewing experiment. None of the numerical
+thresholds in our development screens certifies perceptual indistinguishability.
+
+\section{Archival Objective and Accounting}
+Let $S$ be the number of bytes in the original compressed source, and let
+$\rho$ be the allowed source-relative storage ratio. The complete archive must
+satisfy
+\begin{equation}
+ \begin{aligned}
+ B_{\mathrm{all}} &= B_{\mathrm{video}}+B_{\mathrm{audio}}
+                    +B_{\mathrm{model}}\\
+                 &\quad+B_{\mathrm{selection}}+B_{\mathrm{framing}}\\
+                 &\leq \lfloor \rho S \rfloor .
+ \end{aligned}
+\end{equation}
+The framing term includes manifest and ZIP member overhead. Integrity
+metadata and indexes are part of the delivered representation. We store
+compressed media members without a second ZIP compression stage, so ZIP serves
+as framing. The archive extension contributes no coding gain.
+
+For a shared model $M$ and a collection of $K$ distinct source clips, the
+corresponding lower bound is
+\begin{equation}
+ B_{\mathrm{collection}} \geq \operatorname{bytes}(M)
+ +\sum_{k=1}^{K} B_{\mathrm{payload},k}.
+\end{equation}
+The denominator is the sum of the unique original source sizes. Testing
+several quality settings on one clip does not multiply that denominator.
+A result that omits externally supplied model files is a coding-payload
+measurement, with its dependency assumption stated.
+
+Our storage policy charges the numerical model files required by the archival
+profile. Conventional decoder implementations, Python and the inference
+runtime are preinstalled tools outside archive byte counts for every method.
+The neural coding-payload plots show the alternative assumption that the
+specified models are already installed. Reporting both policies makes the
+effect of those supplied dependencies visible without implying a universal
+codec ranking.
+
+Audio is copied rather than re-encoded in validated audio-bearing profiles.
+The audit decodes both the source and stored audio into ordered float32 PCM
+samples, then compares the complete sample count and SHA-256 digest. This
+checks decoded-sample equality for the selected supported track. It does not
+measure the timing of a physical audio output device.
+
+The original target is conjunctive. A small file alone is insufficient, and
+a native-sized array alone does not establish recovery of native source
+detail. We retain the source frame indices and rational frame rate, report
+native reconstruction quality and require an independent assessment before
+claiming source-equivalent appearance.
+
+\section{System Design}
+\subsection{Hybrid Representation}
+The first hybrid profile uses a 960$\times$540 H.264 base, copied stereo
+48 kHz Opus, a small residual CNN and one enable bit per frame. Its network
+uses 32 feature channels, three residual blocks with depthwise and pointwise
+convolutions, and a bounded RGB correction. A zero-initialized output layer
+starts the model as an identity correction. The encoder fits the correction
+to decoded source and base frames.
+
+For frame $t$, let $x_t$ be the decoded reference and $b_t$ the decoded base.
+An enhancement $f_\theta(b_t)$ is selected by a stored gate $g_t$. Reconstruction
+is
+\begin{equation}
+ \hat{x}_t =
+ \begin{cases}
+ f_\theta(b_t), & g_t=1,\\
+ b_t, & g_t=0.
+ \end{cases}
+\end{equation}
+The original gate used working-resolution RGB error. A later ablation selects
+using error after enlargement to the native source geometry. Both gates are
+encoder decisions that require source access while building the archive.
+Playback needs only the stored base, weights and bits.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+ box/.style={draw,rounded corners,align=center,text width=23mm,minimum height=10mm},
+ >={Stealth[length=2mm]},node distance=4mm]
+\node[box] (src) {Decoded source\\and metadata};
+\node[box,right=of src] (base) {Conventional\\base encoding};
+\node[box,right=of base] (fit) {Fit correction\\and select frames};
+\node[box,right=of fit] (pack) {Charge all bytes\\and pack archive};
+\node[box,right=of pack] (check) {Independent decode\\and quality audit};
+\node[box,right=of check] (view) {Direct archive\\comparison player};
+\draw[->] (src)--(base); \draw[->] (base)--(fit);
+\draw[->] (fit)--(pack); \draw[->] (pack)--(check); \draw[->] (check)--(view);
+\end{tikzpicture}
+\caption{Experimental workflow. Zero-correction references bypass fitting while
+retaining archive validation and the independent decoded-frame audit. Copied
+audio, model parameters and frame-selection bits enter the complete byte check.}
+\label{fig:workflow}
+\end{figure*}
+
+\subsection{Versioned Reference Profiles}
+A separate experimental sparse profile supports conventional video references
+and selected spatial corrections. Zero-record instances provide native AV1
+and HEVC archives without a correction payload beyond the versioned residual
+header. The layout supports copied AAC, copied Opus and genuinely silent
+material. It provides the normal reader and viewer entry point used for our
+native controls.
+
+The earlier sparse correction stores four low-frequency DCT coefficients per
+RGB channel on selected 16$\times$16 tiles. Its encoder ranks candidate
+corrections using native RGB error reduction and charges the compressed
+residual. It independently audits the combined reconstruction because the
+effect of neighboring corrections can interact after spatial enlargement.
+
+Reader validation checks expected member names, declared lengths, bounded
+expanded sizes and payload hashes. Model loading accepts the declared tensor
+architecture, finite values and a restricted numerical representation.
+Malformed or contradictory archives fail validation. These controls support
+integrity and repeatable decoding. They do not turn the format into an
+authenticated or encrypted archival system.
+
+\subsection{Color Contract}
+Inspection of the earlier OpenCV path found a compatibility conversion that
+uses a BT.601 matrix for the tagged HD material. Existing fitted weights and
+residuals depend on those RGB samples. Silently replacing that conversion
+would change the reconstruction without refitting its parameters.
+
+Version 3 declares a separate contract for new references. It requires
+8-bit limited-range YUV420, BT.709 primaries, transfer and matrix, and an
+explicit conversion to full-range gamma-encoded RGB. Matching tags are
+checked on each decoded frame. An independent FFmpeg conversion reproduced
+all 1,995 source and 1,995 base frames in the five-clip color audit. The
+compressed video and copied audio payloads remained unchanged.
+
+This contract covers the numerical conversion used for reconstruction and
+metrics. Display ICC conversion, HDR tone mapping and validation of arbitrary
+unlabelled inputs remain outside the supported profile. Historical
+compatibility-RGB results are kept within their own protocol.
+
+\subsection{Player and Seeking}
+A background decoder uses PyAV software decoding with four requested codec
+threads. It applies the declared RGB conversion and actual stored correction.
+A queue holds at most three reconstructed frames. The Qt player follows its
+audio-player position when available and uses a monotonic elapsed clock for
+silent clips. It may skip late video frames to follow the selected timeline.
+
+Each seek changes a generation identifier and discards stale queued frames.
+A paused seek displays the requested decoded frame rather than a nearby
+keyframe. The comparison source, when supplied, must match the archive's
+recorded source hash. Source-free playback omits that comparison stream.
+Closing stops the audio source, joins the decoder and cleans up extracted
+temporary payloads.
+Figure~\ref{fig:player-comparison} shows the running comparison interface.
+
+A bounded queue constrains buffered frame memory. The reader still verifies
+and extracts compressed members at startup, so the implementation is not
+validated as a constant-memory reader for arbitrary multi-hour sources.
+Observing a software media position does not establish a hardware DAC clock
+or zero physical A/V drift.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{player_comparison.jpg}
+\caption{Actual Siren-Zip last-frame comparison of the user-supplied Thor arrival excerpt
+from \emph{Avengers: Infinity War} (Marvel Studios, 2018). Left: source.
+Right: native 3840$\times$2160 AV1 reconstruction, 312 frames at
+24000/1001 fps. The complete 7,672,974-byte archive is 25.4540\% of the
+30,144,476-byte source and preserves decoded AAC samples: 39.94 dB RGB PSNR,
+89.90 VMAF. This NVENC demonstration is separate from the frozen benchmarks
+and uses no neural correction.}
+\label{fig:player-comparison}
+\end{figure*}
+
+\section{Experimental Method}
+\subsection{Development Material and Failures}
+The supplied project inventory contains seven short compressed-source clips
+covering faces, rapid action, a camera pan, a dark scene, fine texture,
+animation and screen content. Five are eligible native 1080p SDR inputs.
+The fine-texture clip uses HLG and is unsupported by the SDR path. The
+screen clip's copied AAC representation exceeds its entire 30\% allowance
+before any video is stored. These outcomes remain in the inventory.
+
+The supplied clips were acquired through a documented download-and-cut
+workflow. Their sizes depend on that acquisition encoding. We report their
+source-relative budgets as properties of these files, rather than as
+source-independent codec efficiency. Three short public raw-reference
+development excerpts provide additional video-only smoke coverage, with
+their raw sizes excluded from compressed-source savings claims.
+
+The original local film excerpt is used as a local demo and matched-ceiling
+case. It has 332 frames of 3840$\times$2160 AV1 video at 24000/1001 fps.
+Its compressed source is 8,170,505 bytes. The research package retains source
+hashes and local evidence; distributing the movie content would require
+appropriate rights.
+
+\subsection{Conventional Controls}
+We freeze native AV1 and HEVC controls at 15\%, 20\%, 25\% and 30\% of each
+source's complete size. AV1 uses libaom with cpu-used 4 and row multithreading.
+HEVC uses libx265 slow. Two-pass rate control is adjusted using achieved
+complete archive sizes, with identical copied AAC in each eligible case.
+Commands, attempts and failures are preserved.
+
+The fitting tolerance is 1\% for its control representation, with a wrapper
+reserve and a final 2\% maximum complete-archive underfill. Actual achieved
+sizes are reported without padding. Shared ceilings do not mean equal
+achieved bytes. We show actual-byte curves and refrain from extrapolating
+BD-rate across unmatched or non-overlapping quality ranges.
+
+\subsection{Established Neural Reference}
+We pin the authors' DCVC implementation \cite{dcvcsource} to revision
+\texttt{cbdae87a5445114cdc7f48816da63ea80bdeac40} and test DCVC-RT at QP
+0, 21, 42 and 63 on the five eligible clips. The locally supplied image and
+video models total 265,663,315 bytes. Actual entropy-coded bitstreams are
+written and decoded. Independent audits use reconstructed samples, and the
+audio payloads copy the same AAC samples.
+
+The local setup uses Python 3.11.9 and PyTorch 2.5.1 with CUDA 12.1 on an RTX
+4050 Laptop GPU. An entropy-coder extension is built locally. The fused CUDA
+kernel implementation is unavailable, so the official PyTorch fallback is
+used. The conventional configurations retain their normal prediction/GOP
+choices while the neural codec uses its native low-delay configuration.
+These controls define the comparison scope.
+
+\subsection{Quality and Evidence}
+For aligned native RGB values, pooled PSNR is
+\begin{equation}
+ \operatorname{PSNR}_{\mathrm{RGB}}
+ =10\log_{10}\frac{255^2 N}{\sum_{t,p,c}(x_{tpc}-\hat{x}_{tpc})^2},
+\end{equation}
+where $N$ counts all compared channel values. We save full per-frame
+errors to expose regressions hidden by a pooled mean.
+
+Perceptual measurement streams actual reconstructed RGB into FFmpeg,
+converts it back under the declared matrix/range contract and evaluates
+VMAF v0.6.1 and float SSIM on every aligned frame. This includes rounding
+and clipping in the RGB path. It is distinct from measuring a base MP4's
+decoded YUV while ignoring its correction.
+
+Every completed case records source, archive and metric hashes. A source-free
+redecode checks the reconstructed RGB digest against the quality audit.
+Interrupted jobs preserve partial outputs, while completed points are reused
+only after checking their evidence. One guard was corrected to exclude
+libvmaf's variable processing-throughput field from an otherwise exact
+per-frame metric reproduction check.
+
+\section{Results}
+\subsection{Initial Hybrid and Reclaimed-Byte Controls}
+The hybrid demo occupies 2,272,045 bytes, or 27.8079\% of its compressed source.
+Its video remains at 960$\times$540 working resolution. Table~\ref{tab:mvp}
+separates the correction ablation from conventional encodes using the same
+whole-file ceiling. Native comparisons enlarge all 540p reconstructions by
+the same bilinear rule.
+Figure~\ref{fig:archive-bytes} makes the complete-byte allocation explicit.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{archive_bytes.pdf}
+\caption{Measured byte allocation of the original neural hybrid demo.
+The archive stores 2,029,706 video bytes, 215,410 copied-audio bytes,
+25,842 model bytes, 42 gate bytes and 1,045 framing bytes.
+The 27.81\% ratio accompanies a 540p reconstruction of the 4K source.}
+\label{fig:archive-bytes}
+\end{figure}
+
+\begin{table}[!t]
+\caption{Local demo at a shared 2,272,045-byte ceiling}
+\label{tab:mvp}
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Representation & Complete bytes & Native RGB dB\\
+\midrule
+Hybrid, original gate & 2,272,045 & 40.6356\\
+H.264 control & 2,267,578 & 40.8251\\
+HEVC control & 2,270,652 & 41.6247\\
+AV1 control & 2,267,454 & 42.2906\\
+Hybrid, native gate & 2,272,041 & 40.6741\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bypassing correction in the unchanged hybrid base gives 40.5748 dB at native
+size. Always-on correction gives 40.6155 dB, and the original gate gives
+40.6356 dB. The native-error gate raises the aggregate result slightly.
+AV1 with reclaimed model bytes exceeds the original hybrid by 1.6550 dB
+while using slightly fewer complete bytes.
+
+Resolution is consequential. On the five SDR clips, native AV1 improves
+native RGB PSNR by 1.92--5.51 dB over enlarged 540p references. A separate
+fixed allocation of 3\% of non-audio bytes to sparse spatial corrections
+loses to full-budget native AV1 on all five in PSNR, VMAF and float SSIM.
+These outcomes motivate testing the byte cost of a correction directly.
+
+\subsection{Native Multi-Budget Controls}
+The frozen conventional study records all 56 requested cases. It has 37
+successful points, ten copied-audio-infeasible points, eight unsupported HDR
+points and one HEVC two-pass fitting failure. The successful controls cover
+14,835 full-frame native RGB/perceptual comparisons with exact copied audio.
+
+Across all 18 successful AV1/HEVC pairs, AV1 has higher PSNR, VMAF and float
+SSIM under the shared source-relative ceiling. The paired achieved sizes
+differ within the declared tolerance. This is a result for the frozen
+configurations and files, rather than a universal ranking of implementations.
+Figure~\ref{fig:conventional} shows VMAF against actual sizes.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{conventional_vmaf.pdf}
+\caption{Native conventional development curves from saved audit results.
+Horizontal coordinates are actual complete archive sizes relative to each
+compressed source. Unsupported, infeasible and failed fitting points remain
+in the inventory and do not generate plotted quality measurements.}
+\label{fig:conventional}
+\end{figure*}
+
+The dark clip illustrates the distinction between a failed fitting path and
+coding feasibility. The frozen HEVC 20\% two-pass fit fails. A separate
+constant-QP diagnostic fits in 313,669 bytes under a 316,005-byte ceiling,
+but scores 32.706 dB and 46.799 VMAF. The native AV1 point uses 313,851 bytes
+and scores 41.214 dB and 83.852 VMAF. The diagnostic is kept outside the
+frozen curves.
+
+\subsection{Neural Payloads and Dependency Cost}
+DCVC-RT produces 20 actual-stream points and 7,980 independently audited
+native reconstructions. Figure~\ref{fig:neural} displays coding payloads, with
+the shared models explicitly excluded only from that plot. The dark clip at
+QP 21 uses a 19.5956\% coding payload and scores 41.4346 dB / 87.2860 VMAF.
+AV1 at about 19.86\% scores 41.2138 dB / 83.8523 VMAF. These nearby points
+motivate further study, but their achieved bytes and coding configurations
+are not identical.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{neural_vmaf.pdf}
+\caption{Established neural coding-payload curves and native conventional
+references. DCVC-RT payloads include actual video bits, copied AAC and ZIP
+metadata. Its 265,663,315 bytes of required models are excluded in this
+coding plot and included in standalone/collection accounting.}
+\label{fig:neural}
+\end{figure*}
+
+Charging the supplied model representation changes the short-clip storage
+result. All standalone lower bounds exceed the 30\% allowance. Even storing
+the models once across the five distinct sources, whose original sizes sum
+to 33,490,454 bytes, gives collection lower bounds of 798.55--850.64\% for the
+tested QP collections. These bounds describe the supplied checkpoints and
+short collection. Questions about different model representations and longer
+archives remain open.
+
+A source-free 360-frame decode reproduces an earlier decoded YUV hash
+for the established neural reference. This verifies source independence for
+that case while retaining its model dependencies. The payload bundle is a
+reference benchmark representation with its own upstream decoder, rather
+than the current experimental GUI profile.
+
+\subsection{Frozen Fitted-Filter Screen}
+We fit a much smaller external correction to test whether a cheap linear
+alternative warrants another encoding study. It stores a 3$\times$3 kernel
+and bias per RGB channel in 64 bytes. Spatial coefficients use signed Q12
+and biases Q8. The encoder fits every eighth frame on a 16-pixel grid using
+ridge regression, then selects enable bits using full-frame quantized RGB
+error. Border replication and integer-exact float64 accumulation define
+decoder output.
+
+The five 20\% AV1 bases remain byte-identical. The model, decisions and
+framing add 433--449 bytes, using the references' remaining allowance.
+A promotion would require newly fitted AV1 controls able to spend those
+extra bytes.
+
+\begin{table}[!t]
+\caption{Fitted-filter changes relative to the identical AV1 base}
+\label{tab:filter}
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Clip & RGB dB & VMAF & Added p95 ms\\
+\midrule
+Faces & +0.00196 & $-0.05613$ & 83.82\\
+Fast action & +0.01091 & +0.01075 & 104.93\\
+Camera pan & +0.00413 & $-0.10265$ & 91.27\\
+Dark scene & +0.02217 & $-0.62476$ & 135.50\\
+Animation & +0.00396 & $-0.13743$ & 126.44\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The frozen screen requires at least three 0.10 dB gains, nonnegative mean
+VMAF change, no VMAF loss above 0.20, and no more than 8 ms added p95 decoding
+time on any clip. It fails all quality/cost promotion requirements.
+The mean per-clip PSNR gain is 0.00863 dB and mean VMAF change is $-0.18204$.
+All 1,995 candidate frames preserve the stored gate's RGB-error decision,
+but VMAF falls on four clips. Always-on filtering lowers pooled PSNR
+on faces, camera pans and animation.
+
+We retire this configuration. Its failure illustrates that a small parameter
+representation need not be computationally cheap, and a source-selected RGB
+gain need not improve a perceptual score. The results apply to this frozen
+linear filter, implementation and development set.
+
+\input{validation_results}
+\input{player_results}
+
+\section{Resource Use, Sustainability and Ethics}
+The institutional EDI mapping is SDG 12, Responsible Consumption and Production,
+with the required attribute \emph{Sustainable Consumption}. Reducing stored
+bytes is one relevant resource measure. Its practical environmental effect
+depends on encoding work, decoding work, storage duration and access
+frequency. A smaller representation can require more energy to generate or
+play, so archive size cannot determine net energy benefit by itself.
+
+The existing instrumented laptop evidence records a headless gated-CUDA decode
+window of 24.445 s over 327 post-warmup frames. It reports mean GPU device
+power of 24.253 W, an estimated 0.000164687 kWh for that sampled GPU window,
+peak PyTorch allocation of 264.93 MiB and a sampled process working set peak
+of 0.858 GB. The measurement excludes GUI, audio and display. Device power
+differs from total laptop power.
+
+A whole-system wall-energy measurement and measured training energy remain
+required for a system-level sustainability comparison. Project expenditure
+requires the group's actual bills or quotations. We keep those institutional
+evidence items separate from codec quality numbers, and do not infer a cost
+total from assumed equipment prices.
+
+The evaluation uses project-specific provenance records. Public sources retain
+their stated rights and attribution. Local movie content is not a substitute
+for a redistributable benchmark corpus. A participant viewing exercise
+requires appropriate consent and recorded conditions. The current numerical
+study does not include a completed blinded subjective experiment.
+
+Safety and integrity checks cover tampered payloads, malformed members,
+oversized model tensors, invalid frame metadata and unsupported color inputs.
+Model data uses bounded numerical representations. Format validation covers
+the supported profiles. The institutional form additionally calls for
+evidence attachments, an actual-system resource table, a plagiarism report,
+any applicable consent or permissions and the guide's review and signature.
+
+\balance
+\section{Limitations and Reproducibility}
+The evaluated compressed sources are short and acquisition-dependent.
+Development clips guided component decisions. The two added conversation
+sources broaden source coverage, but provide limited content diversity and
+require an explicit color interpretation. Raw-reference smoke results and
+compressed-source storage ratios answer different questions. Reported quality
+ranges should not be generalized to arbitrary content or durations.
+
+The original CNN demo uses lower working resolution and a compatibility RGB
+contract. Native version-3 references correct that contract but do not refit
+the historical model automatically. Correction experiments are separated by
+their actual numerical conversion paths. The project has no validated HLG,
+Dolby Vision, multitrack spatial audio, arbitrary VFR or mobile 4K60 profile.
+
+Runtime measurements have distinct scopes. Sequential decoder timing
+excludes presentation; Qt session timing includes application work but does
+not measure monitor scanout; audio-player position is an estimate rather than
+a physical output clock. Single-run results retain operating-system cache,
+thermal and background-load limitations. Stronger claims require repeated
+conditions and additional hardware.
+
+The repository retains frozen protocols, acquisition and dependency hashes,
+encoder commands, incomplete and failed attempts, frame CSVs, reconstructed
+RGB/YUV hashes and metric logs. Successful audio-bearing references verify
+complete decoded sample identity. Resume checks protect completed results
+against changed artifacts. Figures derive from saved measurements and
+achieved byte counts rather than requested bitrates.
+
+\section{Conclusion}
+Siren-Zip provides a reproducible experimental archive and comparison workflow
+for studying neural correction under complete storage budgets. Its local
+hybrid demo preserves audio and reduces file size, while reclaimed-byte
+conventional controls provide better measured native quality. The native
+four-budget study, dependency-accounted neural reference and unsuccessful
+correction screens identify concrete limits of the current architecture.
+
+The 30\% target with native geometry and source-equivalent visual quality
+remains an open objective. The immediate deliverables are a verifiable
+prototype, a measured evaluation and a demonstration whose claims agree with
+its implementation. Further compression research should promote a component
+only after its gain survives complete-byte accounting, independent source
+evaluation and decoder-cost measurement.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

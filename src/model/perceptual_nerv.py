@@ -58,8 +58,6 @@ class NeRVConvBlock(nn.Module):
 
 class PerceptualNeRVVideo(nn.Module):
     """Frame-Based Implicit Neural Video Representation (NeRV) mapping timestamp t -> Frame Tensor (B, 3, H, W).
-    
-    Generates entire 1080p/4K frames in a single forward pass (<18ms) on GPU at 60+ FPS.
     """
 
     def __init__(
@@ -71,6 +69,8 @@ class PerceptualNeRVVideo(nn.Module):
         color_space: str = "oklab",
         channels: Optional[List[int]] = None,
         mlp_dims: Optional[Tuple[int, int]] = None,
+        num_frames: Optional[int] = None,
+        frame_code_dim: int = 0,
     ) -> None:
         super().__init__()
         self.target_height = target_height
@@ -79,6 +79,13 @@ class PerceptualNeRVVideo(nn.Module):
 
         self.pe = SinusoidalPositionalEncoding(num_freqs=num_freqs)
         in_dim = self.pe.out_dim
+        self.frame_codes: Optional[nn.Embedding] = None
+        if frame_code_dim:
+            if num_frames is None or num_frames < 1:
+                raise ValueError("num_frames must be positive when frame codes are enabled")
+            self.frame_codes = nn.Embedding(num_frames, frame_code_dim)
+            nn.init.normal_(self.frame_codes.weight, mean=0.0, std=0.2)
+            in_dim += frame_code_dim
 
         # Base grid: 5 x 9 (maintains 16:9 aspect ratio)
         self.base_h = 5
@@ -141,6 +148,14 @@ class PerceptualNeRVVideo(nn.Module):
 
         # 1. Sinusoidal frequency encoding
         pe_feats = self.pe(t)
+        if self.frame_codes is not None:
+            # Piecewise-linear codes remain defined between source frames.
+            position = t.reshape(-1).clamp(0.0, 1.0) * (self.frame_codes.num_embeddings - 1)
+            left = position.floor().long()
+            right = (left + 1).clamp(max=self.frame_codes.num_embeddings - 1)
+            alpha = (position - left).unsqueeze(-1)
+            codes = torch.lerp(self.frame_codes(left), self.frame_codes(right), alpha)
+            pe_feats = torch.cat((pe_feats, codes), dim=-1)
 
         # 2. MLP latent projection
         stem = self.stem_mlp(pe_feats).view(B, self.stem_dim, self.base_h, self.base_w)

@@ -1,7 +1,8 @@
-"""High-Speed Memory-Mapped .neura 2.0 Streaming Reader with Audio Extraction."""
+"""Memory-mapped .neura v2/v3 streaming reader with audio extraction."""
 
 from __future__ import annotations
 
+import bisect
 import math
 import mmap
 import os
@@ -22,7 +23,7 @@ from src.utils.neura_format import deserialize_payload
 
 
 class NeuraV2Reader:
-    """Memory-mapped streaming reader for .neura 2.0 multi-chunk cinema containers."""
+    """Memory-mapped reader for legacy and entropy-coded NEU2 containers."""
 
     def __init__(self, neura_path: str) -> None:
         if not os.path.exists(neura_path):
@@ -38,6 +39,9 @@ class NeuraV2Reader:
         # 1. Parse 128-byte Header
         header_bytes = self.mm[:HEADER_V2_SIZE]
         self.header: NeuraV2Header = deserialize_v2_header(header_bytes)
+        if self.header.version not in (2, 3):
+            self.close()
+            raise ValueError(f"Unsupported .neura container version: {self.header.version}")
 
         # 2. Parse Seek Index Table
         index_start = self.header.index_table_offset
@@ -47,6 +51,7 @@ class NeuraV2Reader:
 
         if len(self.index_records) == 0:
             raise ValueError(f"Corrupt .neura 2.0 container: zero chunk index records found in {neura_path}")
+        self._chunk_start_times = [record.start_time for record in self.index_records]
 
     def close(self) -> None:
         """Close memory map and file handle."""
@@ -84,26 +89,23 @@ class NeuraV2Reader:
             raise IndexError(f"Chunk index {chunk_idx} out of range [0, {len(self.index_records) - 1}]")
         return self.index_records[chunk_idx]
 
+    def _chunk_payload(self, record: ChunkIndexRecord) -> bytes:
+        payload = self.mm[record.byte_offset : record.byte_offset + record.byte_size]
+        if self.header.version == 3:
+            import zstandard as zstd
+
+            payload = zstd.ZstdDecompressor().decompress(payload, max_output_size=512 * 1024 * 1024)
+        return payload
+
     def locate_chunk_and_local_time(self, t_global: float) -> Tuple[int, ChunkIndexRecord, float]:
         """Locate active chunk index and compute local normalized coordinate t_local in [-1.0, 1.0]."""
         t_clamped = max(0.0, min(float(self.header.total_duration), float(t_global)))
-        tau = max(0.001, float(self.header.chunk_duration))
-        candidate_idx = min(len(self.index_records) - 1, max(0, int(t_clamped // tau)))
-
+        # Boundaries belong to the next chunk. Inclusive end checks previously
+        # repeated the last frame of one chunk at the first frame of the next.
+        # The index stores float32 times, so an exact frame time computed from
+        # the header FPS can fall a few microseconds below a chunk start.
+        candidate_idx = max(0, bisect.bisect_right(self._chunk_start_times, t_clamped + 1e-5) - 1)
         record = self.index_records[candidate_idx]
-        if not (record.start_time <= t_clamped <= record.end_time):
-            low, high = 0, len(self.index_records) - 1
-            while low <= high:
-                mid = (low + high) // 2
-                rec = self.index_records[mid]
-                if rec.start_time <= t_clamped <= rec.end_time:
-                    candidate_idx = mid
-                    record = rec
-                    break
-                elif t_clamped < rec.start_time:
-                    high = mid - 1
-                else:
-                    low = mid + 1
 
         dt = max(1e-6, record.end_time - record.start_time)
         norm_factor = (t_clamped - record.start_time) / dt
@@ -128,7 +130,7 @@ class NeuraV2Reader:
         """Load quantized state dict and optional lossless residual stream."""
         from src.utils.neura_format import deserialize_payload_with_residual
         rec = self.get_chunk_info(chunk_idx)
-        payload_bytes = self.mm[rec.byte_offset : rec.byte_offset + rec.byte_size]
+        payload_bytes = self._chunk_payload(rec)
 
         quantized_tensors, residual_bytes = deserialize_payload_with_residual(
             payload_bytes, self.header.num_tensors_per_chunk
@@ -144,7 +146,7 @@ class NeuraV2Reader:
         shapes: Dict[str, Tuple[int, ...]] = {}
         if len(self.index_records) > 0:
             rec = self.index_records[0]
-            payload_bytes = self.mm[rec.byte_offset : rec.byte_offset + rec.byte_size]
+            payload_bytes = self._chunk_payload(rec)
             quantized_tensors = deserialize_payload(payload_bytes, self.header.num_tensors_per_chunk)
             shapes = {q.name: q.shape for q in quantized_tensors}
 
@@ -171,9 +173,11 @@ class NeuraV2Reader:
         elif "stem_mlp.0.weight" in shapes or any("decoder" in k for k in shapes):
             from src.model.perceptual_nerv import PerceptualNeRVVideo
             num_freqs = 12
+            frame_code_shape = shapes.get("frame_codes.weight")
+            frame_code_dim = frame_code_shape[1] if frame_code_shape else 0
             if "stem_mlp.0.weight" in shapes:
                 in_dim = shapes["stem_mlp.0.weight"][1]
-                num_freqs = max(1, (in_dim - 1) // 2)
+                num_freqs = max(1, (in_dim - frame_code_dim - 1) // 2)
 
             mlp_dim1 = shapes.get("stem_mlp.0.weight", (256, 25))[0]
             mlp_dim2 = shapes.get("stem_mlp.2.weight", (512, 256))[0]
@@ -195,6 +199,8 @@ class NeuraV2Reader:
                     color_space="rgb",
                     channels=channels,
                     mlp_dims=(mlp_dim1, mlp_dim2),
+                    num_frames=frame_code_shape[0] if frame_code_shape else None,
+                    frame_code_dim=frame_code_dim,
                 )
             else:
                 model = PerceptualNeRVVideo(

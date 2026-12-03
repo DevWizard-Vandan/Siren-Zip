@@ -1,0 +1,53 @@
+\subsection{Previously Unused Compressed Sources}
+After the development decision, we evaluate the full Johnny and
+KristenAndSara VP9 WebM files from Xiph's public-domain catalog \cite{xiph}.
+Each has 601 native 1280$\times$720 frames at 60 fps and no audio. These
+sources had not been used to choose the correction settings. Their original
+file sizes are 6,654,698 and 7,132,374 bytes.
+
+The files declare limited range but omit their matrix, transfer and primaries.
+We freeze a controlled BT.709 interpretation, preserve decoded YUV samples in
+tagged lossless FFV1, and verify the full planar byte count and hash against
+the VP9 originals. No sample values are changed. The original compressed
+WebM sizes define the storage denominators. Archive source identity points
+to the preserved numerical reference used for comparison. The assumed color
+interpretation remains an acquisition limitation.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{player_standalone_seek.jpg}
+\caption{Actual standalone playback of the public KristenAndSara native AV1
+reference after a paused five-second seek. The viewer opens the complete
+archive without a comparison source. The 20\% case contains all 601 frames
+and occupies 1,425,374 bytes.}
+\label{fig:standalone-player}
+\end{figure}
+
+\begin{table}[!t]
+\caption{New-source native AV1 under frozen whole-archive ceilings}
+\label{tab:unused}
+\centering\small
+\begin{tabular}{llrrr}
+\toprule
+Source & Ceiling & Bytes & RGB dB & VMAF\\
+\midrule
+Johnny & 20\% & 1,327,498 & 43.447 & 96.023\\
+Johnny & 30\% & 1,992,727 & 44.108 & 96.352\\
+Kristen/Sara & 20\% & 1,425,374 & 42.540 & 96.066\\
+Kristen/Sara & 30\% & 2,128,623 & 43.344 & 96.552\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The four points use the original native AV1 encoder settings at 20\% and 30\%.
+Complete achieved ratios are 19.9483\%, 29.9447\%, 19.9846\% and 29.8445\%,
+respectively. All 2,404 reconstructed frames pass independent native RGB
+and perceptual audits, and source-free decoding reproduces the RGB hashes.
+Audio equality is not applicable to these silent inputs.
+Figure~\ref{fig:standalone-player} illustrates the source-free viewer path.
+
+This validates reference encoding and playback inputs on two previously
+unused sources. Both are conversation sequences, so they provide limited
+new content diversity. The retired correction is excluded by its development
+decision. These points do not establish generalization of a trained neural
+enhancer or source-equivalent subjective quality.

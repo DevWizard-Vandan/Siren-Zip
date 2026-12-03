@@ -57,6 +57,40 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+# Local experiments, acquired media, and third-party setup
+/.runtime/
+/runs/
+/tmp/
+/project dataset videos/
+/third_party/DCVC/
+/checkpoints/dcvc_rt_2026_10_09/*.pth.tar
+/datasets/**/*.yuv
+/datasets/**/*.webm
+/datasets/**/*.part
+/datasets/**/*.mp4
+/datasets/**/test_config.json
+
+# Generated submission and distribution files
+/docs/Siren_Zip_*.zip
+/docs/Siren_Zip__*.pdf
+/docs/jury_2026_11_18/*.mp4
+/docs/jury_2026_11_18/*.pptx
+/*_whatsapp_bundle.zip
+/*_discord_bundle.zip
+/*_telegram_bundle.zip
+/*_cold_storage_bundle.zip
+
+# Temporary audio, screenshots, and player exports
+/.chart-data-*/
+/Siren-Comparison.json
+/13_secs_audio.opus
+/temp_audio.opus
+/quality_fixed_frame150.png
+/sample_13s_f*.png
+/sharpness_verification.png
+/test_*.png
+!/test_target.png
+*.log
 
 # IDE & OS files
 .vscode/
@@ -70,9 +104,8 @@ desktop.ini
 
 # Intermediate Training Dumps (preserve best checkpoints and benchmark figures)
 checkpoints/latest_*.pth
-runs/samples/
-runs/video_samples/
 *.chunks/
 *.progress.json
 *.neura
 *.mkv
+!/samples/legacy/trailer_sample.neura

@@ -38,6 +38,7 @@ class NeuraV2Writer:
         audio_channels: int = 2,
         color_primaries: int = 1,
         transfer_characteristics: int = 1,
+        compress_chunks: bool = False,
     ) -> None:
         self.output_path = output_path
         self.video_meta = video_meta
@@ -51,6 +52,7 @@ class NeuraV2Writer:
         self.audio_channels = int(audio_channels)
         self.color_primaries = int(color_primaries)
         self.transfer_characteristics = int(transfer_characteristics)
+        self.compress_chunks = bool(compress_chunks)
 
         self.native_width = int(video_meta.get("width", 1920))
         self.native_height = int(video_meta.get("height", 1080))
@@ -118,6 +120,11 @@ class NeuraV2Writer:
         else:
             payload_bytes += struct.pack("<I", 0)
 
+        if self.compress_chunks:
+            import zstandard as zstd
+
+            payload_bytes = zstd.ZstdCompressor(level=19, write_checksum=True).compress(payload_bytes)
+
         payload_size = len(payload_bytes)
 
         # Write chunk payload at current file position
@@ -173,6 +180,7 @@ class NeuraV2Writer:
             transfer_characteristics=self.transfer_characteristics,
             audio_payload_offset=self.audio_payload_offset if self.audio_payload_size > 0 else 0,
             audio_payload_size=self.audio_payload_size,
+            format_version=3 if self.compress_chunks else 2,
         )
         self.file_handle.write(final_header)
 

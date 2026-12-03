@@ -1,103 +1,164 @@
-"""Entrypoint to launch the complete Siren-VLC Universal Media Player.
+"""Launch Siren-VLC on the invoking process's Windows desktop.
 
-Strategy: spawn pythonw.exe as a normal GUI process (no DETACHED_PROCESS flag).
-The parent console exits immediately, so Ctrl+C in the terminal does NOT kill
-the player. The player window is shown in the foreground via Win32 calls.
+Keeping the GUI in this process makes startup errors visible in the terminal.
+Windowed builds without a console write errors to vlc_crash.log.
 """
 
 from __future__ import annotations
 
 import argparse
 import os
-import subprocess
 import sys
+import zipfile
 
 
-def _find_pythonw() -> str:
-    """Return path to pythonw.exe adjacent to the current python.exe."""
-    base_dir = os.path.dirname(sys.executable)
-    candidate = os.path.join(base_dir, "pythonw.exe")
-    if os.path.isfile(candidate):
-        return candidate
-    import shutil
-    found = shutil.which("pythonw")
-    return found or sys.executable
+def _report_windows_desktop() -> None:
+    if os.name != "nt":
+        return
+
+    import ctypes
+    from ctypes import wintypes
+
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    user32.GetThreadDesktop.argtypes = [wintypes.DWORD]
+    user32.GetThreadDesktop.restype = wintypes.HANDLE
+    user32.OpenInputDesktop.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    user32.OpenInputDesktop.restype = wintypes.HANDLE
+    user32.CloseDesktop.argtypes = [wintypes.HANDLE]
+    user32.CloseDesktop.restype = wintypes.BOOL
+    user32.GetUserObjectInformationW.argtypes = [
+        wintypes.HANDLE, wintypes.INT, ctypes.c_void_p, wintypes.DWORD,
+        ctypes.POINTER(wintypes.DWORD),
+    ]
+    user32.GetUserObjectInformationW.restype = wintypes.BOOL
+
+    def desktop_name(handle: int) -> str:
+        if not handle:
+            return f"unavailable (Windows error {ctypes.get_last_error()})"
+        name = ctypes.create_unicode_buffer(256)
+        needed = wintypes.DWORD()
+        if not user32.GetUserObjectInformationW(
+            handle, 2, name, ctypes.sizeof(name), ctypes.byref(needed)
+        ):
+            return f"unavailable (Windows error {ctypes.get_last_error()})"
+        return name.value
+
+    current = desktop_name(user32.GetThreadDesktop(kernel32.GetCurrentThreadId()))
+    input_handle = user32.OpenInputDesktop(0, False, 1)
+    active = desktop_name(input_handle)
+    if input_handle:
+        user32.CloseDesktop(input_handle)
+    print(f"[Siren-VLC] Process desktop: {current}; active desktop: {active}", flush=True)
 
 
-def _is_console_python() -> bool:
-    """Return True when running as python.exe (has a console window)."""
-    return os.path.basename(sys.executable).lower() == "python.exe"
+def _schedule_window_report() -> None:
+    import ctypes
+    from ctypes import wintypes
+
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+
+    def report() -> None:
+        found = False
+        for window in app.topLevelWidgets():
+            if window.windowTitle() != "Siren-VLC Media Player" and not window.windowTitle().startswith("Siren-Zip hybrid MVP"):
+                continue
+            found = True
+            hwnd = int(window.winId())
+            rect = wintypes.RECT()
+            user32 = ctypes.WinDLL("user32", use_last_error=True)
+            user32.GetWindowRect(hwnd, ctypes.byref(rect))
+            user32.GetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int]
+            user32.GetWindowLongPtrW.restype = ctypes.c_ssize_t
+            user32.GetWindow.argtypes = [wintypes.HWND, ctypes.c_uint]
+            user32.GetWindow.restype = wintypes.HWND
+            exstyle = user32.GetWindowLongPtrW(hwnd, -20)
+            owner = user32.GetWindow(hwnd, 4)
+            cloaked = wintypes.DWORD()
+            dwmapi = ctypes.WinDLL("dwmapi", use_last_error=True)
+            dwm_status = dwmapi.DwmGetWindowAttribute(
+                hwnd, 14, ctypes.byref(cloaked), ctypes.sizeof(cloaked)
+            )
+            print(
+                f"[Siren-VLC] Window: Qt visible={window.isVisible()}, "
+                f"Windows visible={bool(user32.IsWindowVisible(hwnd))}, "
+                f"rect=({rect.left}, {rect.top}, {rect.right}, {rect.bottom}), "
+                f"cloaked={cloaked.value if dwm_status == 0 else 'unknown'}, "
+                f"minimized={bool(user32.IsIconic(hwnd))}, "
+                f"exstyle=0x{exstyle:x}, owner={owner or 0}, handle={hwnd}",
+                flush=True,
+            )
+        if not found:
+            print("[Siren-VLC] No player window exists in Qt.", flush=True)
+
+    QTimer.singleShot(3000, report)
 
 
-def _redirect_streams_to_log() -> None:
-    """Redirect stdout/stderr to a log file (pythonw has no console)."""
-    log_path = os.path.abspath(
-        os.path.join(os.path.dirname(__file__), "..", "vlc_crash.log")
-    )
-    try:
+def _configure_output() -> None:
+    """Keep diagnostics readable with or without an attached console."""
+    if sys.stdout is None or sys.stderr is None:
+        log_path = os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "..", "vlc_crash.log")
+        )
         log_file = open(log_path, "w", encoding="utf-8")
         sys.stdout = log_file
         sys.stderr = log_file
-        print(f"[Siren-VLC] pythonw started, logging to: {log_path}", flush=True)
-    except Exception:
-        pass  # Can't even open log — silently ignore
+        return
+
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+            except OSError:
+                pass
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Launch Siren-VLC Media Player.")
     parser.add_argument("--file", type=str, default=None)
     parser.add_argument("--baseline", type=str, default=None)
-    parser.add_argument("--_relaunched", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--empty", action="store_true", help="Start without the default comparison")
+    parser.add_argument("--diagnose", action="store_true", help="Report desktop and window visibility")
+    parser.add_argument("--base-only", action="store_true", help="Skip neural correction in the hybrid MVP viewer")
+    parser.add_argument("--decoder", choices=("pyav", "opencv"), default="pyav", help="Experimental archive viewer's software video decoder")
+    parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto", help="Experimental viewer's neural enhancement device")
     args = parser.parse_args()
 
-    # ── Step 1: If running as python.exe, re-spawn as pythonw.exe ──
-    # pythonw.exe is the Windows GUI host — no console, completely immune to
-    # Ctrl+C from the parent terminal. We do NOT use DETACHED_PROCESS because
-    # that breaks the desktop window station and prevents Qt windows from showing.
-    if _is_console_python() and not args._relaunched:
-        pythonw = _find_pythonw()
-        script = os.path.abspath(__file__)
-        cmd = [pythonw, script, "--_relaunched"]
-        if args.file:
-            cmd += ["--file", args.file]
-        if args.baseline:
-            cmd += ["--baseline", args.baseline]
-
-        print("[Siren-VLC] Launching GUI player window ...", flush=True)
-        print(f"   Using: {pythonw}", flush=True)
-
-        # Use STARTUPINFO to hide any incidental console the child might inherit,
-        # but do NOT use DETACHED_PROCESS (breaks Qt window visibility).
-        # CREATE_NEW_PROCESS_GROUP prevents Ctrl+C propagation from parent.
-        CREATE_NEW_PROCESS_GROUP = 0x00000200
-        si = subprocess.STARTUPINFO()
-        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-        si.wShowWindow = 0  # SW_HIDE — hide any console window, not the Qt GUI
-
-        subprocess.Popen(
-            cmd,
-            creationflags=CREATE_NEW_PROCESS_GROUP,
-            startupinfo=si,
-            close_fds=True,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        print("[Siren-VLC] Player window is opening. Check your taskbar or Alt+Tab.", flush=True)
-        return
-
-    # ── Step 2: We ARE pythonw.exe — redirect streams then run the GUI ──
-    _redirect_streams_to_log()
+    _configure_output()
+    if args.diagnose:
+        _report_windows_desktop()
+        _schedule_window_report()
 
     # Add project root to path
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-    from src.ui.main_window import launch_player_app  # noqa: PLC0415
+    if args.file and not os.path.isfile(args.file):
+        raise FileNotFoundError(args.file)
+    if args.baseline and not os.path.isfile(args.baseline):
+        raise FileNotFoundError(args.baseline)
+    packaged = any(path and path.lower().endswith(".neura") and zipfile.is_zipfile(path)
+                   for path in (args.file, args.baseline))
+    if args.base_only and not packaged:
+        raise ValueError("--base-only is supported only for the hybrid MVP profile")
+    if args.device != "auto" and not packaged:
+        raise ValueError("--device is supported only for experimental ZIP profiles")
+
+    from src.ui.comparison_library import DEFAULT_COMPARISON
+    from src.ui.main_window import launch_player_app
 
     file_to_load = args.file if args.file and os.path.exists(args.file) else None
     baseline_file = args.baseline if args.baseline and os.path.exists(args.baseline) else None
+    default = not (file_to_load or baseline_file or args.empty) and DEFAULT_COMPARISON.available
+    if default:
+        file_to_load = str(DEFAULT_COMPARISON.archive)
+        baseline_file = str(DEFAULT_COMPARISON.original)
 
-    launch_player_app(neura_path=file_to_load, baseline_path=baseline_file)
+    print("[Siren-VLC] Opening player on this desktop...", flush=True)
+    launch_player_app(neura_path=file_to_load, baseline_path=baseline_file,
+                      archive_options=(args.base_only, args.decoder, args.device), autoplay=not default)
 
 
 if __name__ == "__main__":

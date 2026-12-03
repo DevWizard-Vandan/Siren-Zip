@@ -1,0 +1,12 @@
+{
+  "input_sha256": "12df181f5e76bddc136ffe5e51b2c275aae640d943942d4976f9246e48734b73",
+  "output_sha256": "0f5665b81e1f00772ce8c929dd30e2fb3346a6a33cf3b074faa496fee3580ac9",
+  "bytes": 2272041,
+  "source_size_ratio": 0.27807840519037685,
+  "frames": 332,
+  "enhanced_frames": 129,
+  "changed_decisions": 163,
+  "original_global_native_rgb_psnr_db": 40.635636015857415,
+  "predicted_global_native_rgb_psnr_db": 40.674069788064216,
+  "scope": "Native RGB squared-error gate; no perceptual or temporal guarantee"
+}

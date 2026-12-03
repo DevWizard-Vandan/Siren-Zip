@@ -1,0 +1,119 @@
+{
+  "date": "2026-11-12",
+  "scope": "User-supplied movie demonstration, outside the frozen development/unused-source benchmarks. Native AV1 reference profile, zero neural corrections.",
+  "credit": "Avengers: Infinity War (2018), Marvel Studios; Thor arrival in Wakanda excerpt supplied by user. Copyright remains with respective owners.",
+  "source_filename": "Thor Arrives In Wakanda.mp4",
+  "source_sha256": "a4b953490a9f016baf17fdb1fd4850a500e87c64870aa6062e911dafd948f681",
+  "source_bytes": 30144476,
+  "archive_bytes": 7672974,
+  "archive_sha256": "5c044e1b50cf5c36b569c270419feac0318c958cc122a6c0fc43158a6b4cc5d7",
+  "source_size_ratio": 0.2545399694458116,
+  "geometry": {
+    "width": 3840,
+    "height": 2160,
+    "frames": 312,
+    "fps_num": 24000,
+    "fps_den": 1001
+  },
+  "encoder": "NVIDIA NVENC AV1 p7 HQ VBR, separate demonstration encoder setting",
+  "commands": [
+    [
+      "ffmpeg",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-n",
+      "-i",
+      "~/Downloads/Thor Arrives In Wakanda.mp4",
+      "-map",
+      "0:a:0",
+      "-vn",
+      "-c:a",
+      "copy",
+      "runs/movie_demo_2026_11_12/audio.m4a"
+    ],
+    [
+      "ffmpeg",
+      "-hide_banner",
+      "-loglevel",
+      "warning",
+      "-n",
+      "-nostats",
+      "-progress",
+      "runs/movie_demo_2026_11_12/encode_progress.txt",
+      "-i",
+      "~/Downloads/Thor Arrives In Wakanda.mp4",
+      "-map",
+      "0:v:0",
+      "-an",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-c:v",
+      "av1_nvenc",
+      "-preset",
+      "p7",
+      "-tune",
+      "hq",
+      "-rc",
+      "vbr",
+      "-b:v",
+      "4M",
+      "-maxrate",
+      "4500k",
+      "-bufsize",
+      "10M",
+      "-multipass",
+      "fullres",
+      "-pix_fmt",
+      "yuv420p",
+      "-color_range",
+      "tv",
+      "-colorspace",
+      "bt709",
+      "-color_primaries",
+      "bt709",
+      "-color_trc",
+      "bt709",
+      "-fps_mode",
+      "passthrough",
+      "runs/movie_demo_2026_11_12/video_4000k.mp4"
+    ]
+  ],
+  "frames_audited": 312,
+  "global_rgb_psnr_db": 39.9402153937582,
+  "vmaf_mean": 89.8990811025641,
+  "float_ssim_mean": 0.992519891025641,
+  "audio_identical": true,
+  "audio_float32_sha256": "b42657ecaa38ebed668359eb602062f84dfaa709037eeadf138e333dddd453c5",
+  "audio_pcm_bytes": 4997120,
+  "source_free_rgb_sha256": "75ead20020084070c41e0b19b72bfbdb86bd9930e31e4b89962acccd3d2f84c2",
+  "independent_rgb_hash_matches": true,
+  "report_sha256": "1c91197287dc10ccdaebb4df64d8d595cbebd6821395a93adcc5c6d3d57e2ebe",
+  "archive_members_uncompressed_bytes": {
+    "manifest.json": 878,
+    "video.mp4": 7459881,
+    "residual.bin": 17,
+    "audio.m4a": 212133
+  },
+  "rejected_attempt": {
+    "status": "rejected: complete archive exceeded 30% of original file",
+    "artifacts": {
+      "video.mp4": {
+        "bytes": 9144029,
+        "sha256": "354300528782d3f2a3062362e6223dcf77cff8858a5d16d21cadf0d4205f1b94"
+      },
+      "Thor_Wakanda_native4k_av1.neura": {
+        "bytes": 9357122,
+        "sha256": "773f61286c78f109524a7345e294863cf8af9a15577414748aed1f1ca656ff3f"
+      }
+    }
+  },
+  "limitations": [
+    "User-selected movie demo, outside frozen studies",
+    "Encoder differs from libaom benchmark settings",
+    "No subjective equivalence, physical display throughput or A/V synchronization claim",
+    "Only screenshots and measurement summaries included in Overleaf package, not the movie clip/archive"
+  ]
+}
