@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 import sys
 import time
-import zipfile
 from typing import Any, Dict, Optional
 
 import cv2
@@ -56,14 +55,13 @@ import threading
 
 from src.audio.audio_player import AudioMasterClock
 from src.filters.video_fx import VideoFXFilter
-from src.live.broadcast_server import NeuralBroadcastServer
-from src.live.stream_client import NeuralStreamClient
-from src.subtitles.subtitle_engine import SubtitleEngine
+from src.player.neura_probe import inspect_neura
 from src.types.viewport import ViewportBounds
 from src.ui.archive_export_dialog import ExportSettings, ExportWorker
 from src.ui.clipper_dialog import ClipperDialog
 from src.ui.comparison_library import COMPARISONS
 from src.ui.equalizer_dialog import EqualizerDialog
+from src.ui.legacy_controller import LegacyPlaybackController
 from src.ui.live_stream_dialog import LiveStreamDialog
 from src.ui.media_session import MediaSession
 from src.ui.open_url_dialog import OpenURLDialog
@@ -73,6 +71,7 @@ from src.ui.player_theme import PLAYER_STYLE
 from src.ui.split_view import SplitComparisonView
 from src.ui.telemetry_overlay import TelemetryOverlay
 from src.ui.video_canvas import ContinuousVideoCanvas
+from src.subtitles.subtitle_engine import SubtitleEngine
 
 
 def _warmup_cuda_background() -> None:
@@ -110,11 +109,7 @@ class SirenPlayerWindow(QMainWindow):
             self.resize(1024, 640)
 
         # State & Engines
-        self.stream_engine: Optional[StreamEngine] = None
-        self.single_engine: Optional[PlayerEngine] = None
-        self.container_version: int = 2
         self.active_file_path: Optional[str] = None
-        self.meta: Dict[str, Any] = {}
         self.media_session = None
         self.archive_options = archive_options
         self.export_worker = None
@@ -127,9 +122,11 @@ class SirenPlayerWindow(QMainWindow):
         self.restore_maximized = False
         self.restore_playlist = False
 
-        # Audio Master Clock
+        # Audio Master Clock & Legacy Playback Controller
         self.audio_clock = AudioMasterClock(self)
         self.audio_clock.playback_ended.connect(self.on_audio_ended)
+        self.legacy = LegacyPlaybackController(self.audio_clock)
+        self.legacy.baseline_path = baseline_path
 
         # Subtitle Engine
         self.subtitle_engine = SubtitleEngine()
@@ -140,18 +137,7 @@ class SirenPlayerWindow(QMainWindow):
         self.equalizer_dlg.filter_changed.connect(self.on_filter_changed)
         self.equalizer_dlg.night_mode_toggled.connect(self.toggle_night_mode)
 
-        # Baseline comparison & High-Speed Frame Cache
-        self.baseline_cap: Optional[cv2.VideoCapture] = None
-        self.baseline_fps: float = 24.0
-        self.baseline_path: Optional[str] = baseline_path
-        self.baseline_current_frame: int = -1
-        self.baseline_cached_frame: Optional[np.ndarray] = None
         self.is_split_mode: bool = False
-
-        # Siren-Cast Live Streaming State
-        self.neural_stream_client: Optional[NeuralStreamClient] = None
-        self.broadcast_server: Optional[NeuralBroadcastServer] = None
-        self.is_live_stream: bool = False
 
         # Playback Timeline State
         self.is_playing: bool = False
@@ -204,6 +190,46 @@ class SirenPlayerWindow(QMainWindow):
             self.playlist_dock.add_file(path)
             if autoplay and (self.media_session or self.stream_engine or self.single_engine or self.baseline_cap):
                 self.toggle_play_pause()
+
+    @property
+    def stream_engine(self):
+        return self.legacy.stream_engine
+
+    @property
+    def single_engine(self):
+        return self.legacy.single_engine
+
+    @property
+    def baseline_cap(self):
+        return self.legacy.baseline_cap
+
+    @property
+    def baseline_fps(self) -> float:
+        return self.legacy.baseline_fps
+
+    @property
+    def baseline_path(self) -> Optional[str]:
+        return self.legacy.baseline_path
+
+    @property
+    def neural_stream_client(self):
+        return self.legacy.neural_stream_client
+
+    @property
+    def broadcast_server(self):
+        return self.legacy.broadcast_server
+
+    @property
+    def is_live_stream(self) -> bool:
+        return self.legacy.is_live_stream
+
+    @property
+    def container_version(self) -> int:
+        return self.legacy.container_version
+
+    @property
+    def meta(self) -> Dict[str, Any]:
+        return self.legacy.meta
 
     def setup_ui(self) -> None:
         central_widget = QWidget(self)
@@ -757,8 +783,6 @@ class SirenPlayerWindow(QMainWindow):
     def connect_live_neural_stream(self, ws_url: str) -> None:
         """Connect to real-time Siren-Cast neural stream over WebSockets."""
         try:
-            import torch
-            # Stop existing media engines
             self.stop_playback()
             self._remove_media_session()
             self.export_action.setEnabled(False)
@@ -766,30 +790,11 @@ class SirenPlayerWindow(QMainWindow):
             self.media_title.setText("Siren-Cast")
             self.media_title.setToolTip(ws_url)
             self.media_subtitle.setText("Live stream")
-            if self.stream_engine is not None:
-                self.stream_engine.close()
-                self.stream_engine = None
-            if self.single_engine is not None:
-                self.single_engine = None
-            if self.baseline_cap is not None:
-                self.baseline_cap.release()
-                self.baseline_cap = None
 
-            if self.neural_stream_client is not None:
-                self.neural_stream_client.stop()
-
-            self.is_live_stream = True
             self.active_file_path = ws_url
             self.total_duration = 0.0
             self.current_global_time = 0.0
-
-            device = "cuda" if torch.cuda.is_available() else "cpu"
-            self.neural_stream_client = NeuralStreamClient(
-                url=ws_url,
-                device=device,
-                auto_reconnect=True,
-            )
-            self.neural_stream_client.start()
+            self.legacy.connect_live_stream(ws_url)
 
             # Start playback timer for live 60 FPS rendering
             self.is_playing = True
@@ -887,17 +892,7 @@ class SirenPlayerWindow(QMainWindow):
         self._remove_media_session()
         self.playback_timer.stop()
         self.audio_clock.cleanup()
-        if self.neural_stream_client is not None:
-            self.neural_stream_client.stop()
-            self.neural_stream_client = None
-        self.is_live_stream = False
-        if self.stream_engine is not None:
-            self.stream_engine.close()
-            self.stream_engine = None
-        self.single_engine = None
-        if self.baseline_cap is not None:
-            self.baseline_cap.release()
-            self.baseline_cap = None
+        self.legacy.reset_engines(keep_baseline=False)
         self.active_file_path = str(paths[-1])
         self.media_title.setText(title or Path(paths[0]).stem.replace("_", " "))
         self.media_title.setToolTip(str(paths[0]))
@@ -1027,11 +1022,12 @@ class SirenPlayerWindow(QMainWindow):
         self.export_action.setEnabled(Path(self._export_source()).suffix.lower() in (".mp4", ".mkv"))
 
     def load_media_file(self, filepath: str) -> None:
-        """Universal loader for .neura 2.0, .neura 1.0, and standard MP4/MKV files."""
+        """Universal loader for .neura 2.0, .neura 1.0, ZIP .neura profiles, and MP4/MKV files."""
         suffix = Path(filepath).suffix.lower()
-        if os.path.isfile(filepath) and (suffix != ".neura" or zipfile.is_zipfile(filepath)):
-            self._open_media_session((filepath,))
-            return
+        if os.path.isfile(filepath):
+            if suffix != ".neura" or inspect_neura(filepath).is_experimental_zip:
+                self._open_media_session((filepath,))
+                return
         try:
             self._remove_media_session()
             self.export_action.setEnabled(False)
@@ -1042,68 +1038,19 @@ class SirenPlayerWindow(QMainWindow):
             self.playback_timer.stop()
             self._session_playing(False)
             self.audio_clock.cleanup()
-            if self.neural_stream_client is not None:
-                self.neural_stream_client.stop()
-                self.neural_stream_client = None
-                self.is_live_stream = False
+            self.legacy.reset_engines(keep_baseline=self.is_split_mode)
 
             self.active_file_path = filepath
-            if suffix == ".neura":
-                from src.player.engine import PlayerEngine
-                from src.player.neura_reader import NeuraReader
-                from src.streaming.stream_engine import StreamEngine
+            if suffix != ".neura" and self.is_split_mode:
+                self.is_split_mode = False
+                self.view_stack.setCurrentIndex(0)
 
-                # Release any baseline video if not in split mode
-                if not self.is_split_mode and self.baseline_cap is not None:
-                    self.baseline_cap.release()
-                    self.baseline_cap = None
-
-                ver = NeuraReader.detect_version(filepath)
-                self.container_version = ver
-
-                if ver == 2:
-                    if self.stream_engine is not None:
-                        self.stream_engine.close()
-                    self.stream_engine = StreamEngine(filepath, device="cuda")
-                    self.single_engine = None
-                    self.meta = self.stream_engine.header._asdict()
-                    self.total_duration = float(self.stream_engine.header.total_duration)
-                    self.playback_timer.setInterval(
-                        max(1, round(1000.0 / self.stream_engine.header.base_fps))
-                    )
-
-                    audio_bytes, codec_id, s_rate, ch = self.stream_engine.reader.get_audio_payload()
-                    codec_str = "aac" if codec_id == 1 else ("opus" if codec_id == 2 else "mp3")
-                    self.audio_clock.load_audio_data(audio_bytes, codec_type=codec_str)
-
-                    size_mb = os.path.getsize(filepath) / (1024.0 * 1024.0)
-                    w = self.stream_engine.header.native_width
-                    h = self.stream_engine.header.native_height
-                    self.tone_map_mode = "aces" if self.stream_engine.is_hdr else "linear"
-                    self.osd.show_notification(f"🎬 Loaded .neura 2.0 ({w}x{h} | {size_mb:.2f} MB)")
-                else:
-                    model, meta = NeuraReader.load(filepath, device="cuda")
-                    self.single_engine = PlayerEngine(model, meta, device="cuda")
-                    if self.stream_engine is not None:
-                        self.stream_engine.close()
-                        self.stream_engine = None
-                    self.meta = meta
-                    self.total_duration = float(meta.get("frame_count", 96) / meta.get("fps", 24.0))
-                    self.osd.show_notification(f"🎬 Loaded .neura 1.0 ({meta.get('file_size_kb', 0):.1f} KB)")
-            else:
-                # Standard video file (.mp4, .mkv, .avi, .mov, etc.)
-                if self.stream_engine is not None:
-                    self.stream_engine.close()
-                    self.stream_engine = None
-                self.single_engine = None
-                if self.is_split_mode:
-                    self.is_split_mode = False
-                    self.view_stack.setCurrentIndex(0)
-                # Opening a standalone source must replace audio from a
-                # previously loaded .neura or other video.
-                self.audio_clock.load_audio_file(filepath)
-                self.load_baseline_video(filepath)
-                self.osd.show_notification(f"🎬 Loaded: {os.path.basename(filepath)}")
+            outcome = self.legacy.load_file(filepath, is_split_mode=self.is_split_mode)
+            self.total_duration = outcome.duration
+            self.playback_timer.setInterval(outcome.interval_ms)
+            if outcome.tone_map_mode:
+                self.tone_map_mode = outcome.tone_map_mode
+            self.osd.show_notification(outcome.notification)
 
             self.current_global_time = 0.0
             self.render_frame_at_time(0.0)
@@ -1112,64 +1059,16 @@ class SirenPlayerWindow(QMainWindow):
 
     def load_baseline_video(self, filepath: str) -> None:
         try:
-            if self.baseline_cap is not None:
-                self.baseline_cap.release()
-            self.baseline_cap = cv2.VideoCapture(filepath)
-            if self.baseline_cap.isOpened():
-                self.baseline_fps = float(self.baseline_cap.get(cv2.CAP_PROP_FPS) or 24.0)
-                self.playback_timer.setInterval(max(1, round(1000.0 / self.baseline_fps)))
-                fc = float(self.baseline_cap.get(cv2.CAP_PROP_FRAME_COUNT) or 100.0)
-                self.total_duration = fc / self.baseline_fps
-                self.baseline_path = filepath
-                self.baseline_current_frame = -1
-                self.baseline_cached_frame = None
-
-                # Load embedded audio from baseline video only if audio is not already loaded
-                if not self.audio_clock.is_loaded:
-                    self.audio_clock.load_audio_file(filepath)
-
-                self.render_frame_at_time(self.current_global_time)
+            duration, interval_ms = self.legacy.load_baseline_video(filepath)
+            self.total_duration = duration
+            self.playback_timer.setInterval(interval_ms)
+            self.render_frame_at_time(self.current_global_time)
         except Exception as e:
             QMessageBox.warning(self, "Warning", f"Could not load baseline video:\n{e}")
 
     def get_baseline_frame_at_time(self, t_sec: float) -> Optional[np.ndarray]:
         """Decode baseline video, avoiding expensive seeks for nearby frames."""
-        if self.baseline_cap is None or not self.baseline_cap.isOpened():
-            return None
-
-        target_frame = int(round(t_sec * self.baseline_fps))
-        total_frames = int(self.baseline_cap.get(cv2.CAP_PROP_FRAME_COUNT) or 1000000)
-        target_frame = max(0, min(total_frames - 1, target_frame))
-
-        # 1. Reuse already decoded frame if at same timestamp (0.0 ms)
-        if target_frame == self.baseline_current_frame and self.baseline_cached_frame is not None:
-            return self.baseline_cached_frame
-
-        # A slow tick can skip frames. Discard nearby intermediates without a
-        # keyframe seek, which is expensive for 4K AV1 sources.
-        gap = target_frame - self.baseline_current_frame
-        if 1 <= gap <= 8:
-            skipped = True
-            for _ in range(gap - 1):
-                if not self.baseline_cap.grab():
-                    skipped = False
-                    break
-            if skipped:
-                ret, bgr = self.baseline_cap.read()
-                if ret and bgr is not None:
-                    self.baseline_current_frame = target_frame
-                    self.baseline_cached_frame = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-                    return self.baseline_cached_frame
-
-        # 3. Seeking / Timeline jumping
-        self.baseline_cap.set(cv2.CAP_PROP_POS_FRAMES, target_frame)
-        ret, bgr = self.baseline_cap.read()
-        if ret and bgr is not None:
-            self.baseline_current_frame = target_frame
-            self.baseline_cached_frame = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-            return self.baseline_cached_frame
-
-        return None
+        return self.legacy.get_baseline_frame_at_time(t_sec)
 
     # --- UI Toggles & Actions ---
 
@@ -1396,7 +1295,7 @@ class SirenPlayerWindow(QMainWindow):
             self.btn_play_pause.setText("▶ Play")
             self.osd.show_notification("⏸ Paused")
         else:
-            if self.stream_engine is None and self.single_engine is None and self.baseline_cap is None:
+            if not self.legacy.has_active_media:
                 QMessageBox.information(self, "Open Media", "Please open a media file or stream first.")
                 return
             self.is_playing = True
@@ -1514,81 +1413,21 @@ class SirenPlayerWindow(QMainWindow):
             tot_m, tot_s = int(self.total_duration // 60), int(self.total_duration % 60)
             self.lbl_total_time.setText(f"{tot_m:02d}:{tot_s:02d}")
 
-        if self.is_live_stream and self.neural_stream_client is not None:
-            raw_rgb, tel = self.neural_stream_client.render_frame(
-                render_width=w,
-                render_height=h,
-                viewport=self.current_viewport,
-                tone_map_mode=self.tone_map_mode,
-            )
-            if raw_rgb is None:
-                return
-            hud_str = (
-                f"🔴 LIVE SIREN-CAST | {tel.get('fps', 0):.1f} FPS | "
-                f"Eval: {tel.get('eval_time_ms', 0):.1f}ms | Bitrate: {tel.get('bitrate_kbps', 0):.1f} kbps | GOP #{tel.get('chunk_idx', 0)}"
-            )
-        elif self.stream_engine is not None:
-            res: StreamRenderResult = self.stream_engine.render_at_time(
-                t_global=t_sec,
-                viewport=self.current_viewport,
-                render_width=w,
-                render_height=h,
-                tone_map_mode=self.tone_map_mode,
-                lod_fast=self.is_playing,
-            )
-            raw_rgb = res.rgb_numpy
-            pre_str = " (Prefetched)" if res.is_prefetched else ""
-            hud_str = (
-                f"⚡ SIREN-ZIP 2.0 [{res.chunk_idx+1:02d}/{res.total_chunks:02d}{pre_str}] | "
-                f"{self.last_fps:.1f} FPS | {res.eval_time_ms:.1f}ms"
-            )
-
-            if self.telemetry.isVisible():
-                sz_mb = os.path.getsize(self.active_file_path) / (1024.0 * 1024.0) if self.active_file_path else 3.4
-                self.telemetry.update_telemetry(
-                    chunk_idx=res.chunk_idx,
-                    total_chunks=res.total_chunks,
-                    model_size_mb=sz_mb,
-                    master_time_sec=t_sec,
-                    local_time_norm=res.t_local,
-                    zoom_factor=self.current_zoom,
-                    culling_saved_pct=res.culling_saved_pct,
-                    paging_ms=res.paging_time_ms,
-                    eval_ms=res.eval_time_ms,
-                    omega_xy=float(self.meta.get("omega_xy", 30.0)),
-                    omega_t=float(self.meta.get("omega_t", 10.0)),
-                )
-        elif self.single_engine is not None:
-            alpha = min(1.0, max(0.0, t_sec / max(0.001, self.total_duration)))
-            t_norm = -1.0 + 2.0 * alpha
-            res_single: RenderResult = self.single_engine.render_viewport(
-                t_val=t_norm,
-                viewport=self.current_viewport,
-                render_width=w,
-                render_height=h,
-                lod_fast=self.is_playing,
-            )
-            raw_rgb = res_single.rgb_numpy
-            hud_str = f"⚡ SIREN-ZIP 1.0 | {self.last_fps:.1f} FPS | {res_single.compute_time_ms:.1f}ms"
-        elif self.baseline_cap is not None and self.baseline_cap.isOpened():
-            frame = self.get_baseline_frame_at_time(t_sec)
-            if frame is not None:
-                # Apply effects and subtitles at the displayed size. Running
-                # them on every 4K source pixel stalls the Qt event loop.
-                if frame.shape[1] > w or frame.shape[0] > h:
-                    scale = min(w / frame.shape[1], h / frame.shape[0])
-                    display_size = (
-                        max(1, round(frame.shape[1] * scale)),
-                        max(1, round(frame.shape[0] * scale)),
-                    )
-                    raw_rgb = cv2.resize(frame, display_size, interpolation=cv2.INTER_AREA)
-                else:
-                    raw_rgb = frame
-            else:
-                return
-            hud_str = f"🎬 Baseline Video | {self.last_fps:.1f} FPS"
-        else:
+        rendered = self.legacy.render_frame(
+            t_sec=t_sec,
+            width=w,
+            height=h,
+            viewport=self.current_viewport,
+            tone_map_mode=self.tone_map_mode,
+            is_playing=self.is_playing,
+            last_fps=self.last_fps,
+            total_duration=self.total_duration,
+            current_zoom=self.current_zoom,
+            on_telemetry=self.telemetry.update_telemetry if self.telemetry.isVisible() else None,
+        )
+        if rendered is None:
             return
+        raw_rgb, hud_str = rendered
 
         # 1. Apply Video Equalizer / Color FX
         processed_rgb = self.video_fx.apply(raw_rgb)
@@ -1626,7 +1465,7 @@ class SirenPlayerWindow(QMainWindow):
                 if image.save(path):
                     self.osd.show_notification(f"Snapshot saved: {os.path.basename(path)}")
             return
-        if self.stream_engine is None and self.single_engine is None and self.baseline_cap is None:
+        if not self.legacy.has_active_media:
             return
 
         os.makedirs("runs", exist_ok=True)
@@ -1635,27 +1474,14 @@ class SirenPlayerWindow(QMainWindow):
         self.osd.show_notification("📸 Generating 4K Continuous Shot...")
         QApplication.processEvents()
 
-        if self.stream_engine is not None:
-            res = self.stream_engine.render_at_time(
-                t_global=self.current_global_time,
-                viewport=self.current_viewport,
-                render_width=shot_w,
-                render_height=shot_h,
-                tone_map_mode=self.tone_map_mode,
-            )
-            raw = res.rgb_numpy
-        elif self.single_engine is not None:
-            alpha = min(1.0, max(0.0, self.current_global_time / max(0.001, self.total_duration)))
-            res = self.single_engine.render_viewport(
-                t_val=-1.0 + 2.0 * alpha,
-                viewport=self.current_viewport,
-                render_width=shot_w,
-                render_height=shot_h,
-            )
-            raw = res.rgb_numpy
-        else:
-            frame = self.get_baseline_frame_at_time(self.current_global_time)
-            raw = cv2.resize(frame, (shot_w, shot_h)) if frame is not None else np.zeros((shot_h, shot_w, 3), dtype=np.uint8)
+        raw = self.legacy.render_4k_snapshot(
+            t_sec=self.current_global_time,
+            total_duration=self.total_duration,
+            viewport=self.current_viewport,
+            tone_map_mode=self.tone_map_mode,
+            shot_w=shot_w,
+            shot_h=shot_h,
+        )
 
         processed = self.video_fx.apply(raw)
         bgr = cv2.cvtColor(processed, cv2.COLOR_RGB2BGR)
@@ -1673,12 +1499,8 @@ class SirenPlayerWindow(QMainWindow):
             QTimer.singleShot(50, self.close)
             return
         self.playback_timer.stop()
-        if self.baseline_cap is not None:
-            self.baseline_cap.release()
-            self.baseline_cap = None
+        self.legacy.reset_engines(keep_baseline=False)
         self.audio_clock.cleanup()
-        if self.stream_engine is not None:
-            self.stream_engine.close()
         super().closeEvent(event)
 
 

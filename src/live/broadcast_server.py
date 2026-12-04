@@ -14,7 +14,7 @@ import struct
 import sys
 import threading
 import time
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Set, Tuple, Union
 
 import cv2
 import numpy as np
@@ -22,7 +22,9 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 import websockets
-from websockets.server import WebSocketServerProtocol
+
+if TYPE_CHECKING:
+    from websockets.asyncio.server import ServerConnection as WebSocketServerProtocol
 
 from src.live.delta_compressor import DeltaCompressor
 from src.model.hash_siren_video import HashSirenVideo

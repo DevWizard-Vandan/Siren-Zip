@@ -138,3 +138,41 @@ def test_mkv_opus_export_preserves_trimmed_audio(tmp_path):
                                            "-c:a", "pcm_f32le", "-f", "hash", "-hash", "sha256", "-"])
                   for path in (source, reader.audio_path)]
         assert hashes[0] == hashes[1]
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="Needs FFmpeg to generate an Opus MKV fixture")
+def test_media_session_audio_playback_does_not_reseek_on_startup_buffer(tmp_path):
+    encoders = subprocess.check_output(["ffmpeg", "-hide_banner", "-encoders"], text=True)
+    if any(codec not in encoders for codec in ("libx264", "libopus")):
+        pytest.skip("Needs FFmpeg with H.264 and Opus encoding")
+    source = tmp_path / "audio_clip.mkv"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=160x90:rate=24",
+                    "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000", "-t", "2.0",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "libopus", str(source)], check=True)
+
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    app = QApplication.instance() or QApplication([])
+    window = SirenPlayerWindow()
+    window.show()
+    try:
+        window.load_media_file(str(source))
+        session = window.media_session
+        wait_for(app, lambda: (session.ready and not session.preview) or session.last_error)
+        assert not session.last_error
+
+        seeks = []
+        player = session.players[0]
+        orig_set_position = player.setPosition
+        player.setPosition = lambda ms: (seeks.append(ms), orig_set_position(ms))[1]
+
+        window.toggle_play_pause()
+        deadline = time.monotonic() + 1.4
+        while time.monotonic() < deadline:
+            app.processEvents()
+            time.sleep(0.01)
+
+        assert session.playing
+        assert seeks == []
+    finally:
+        window.close()
+        wait_for(app, lambda: not window.track_workers)

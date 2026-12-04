@@ -94,6 +94,13 @@ class MediaSession(QWidget):
         self.speed = self.volume = 1.
         self.muted = self.night = False
         self.anchor_clock = self.last_audio_check = self.last_drift = 0.
+        self._audio_clock_slot = None
+        self._audio_clock_ms = None
+        self._audio_clock_at = 0.
+        self._audio_started_at = 0.
+        self._audio_ended_at = None
+        self._audio_ended_pos = 0.
+        self._last_audio_seek = [0.0] * len(paths)
         self.tolerance = .025
         self.pair_frames = False
         self.last_error = None
@@ -180,6 +187,7 @@ class MediaSession(QWidget):
             player = QMediaPlayer(self)
             player.setAudioOutput(output)
             player.tracksChanged.connect(lambda p=player: self._disable_qt_video(p))
+            player.mediaStatusChanged.connect(lambda status, i=slot: self._on_audio_status(i, status))
             player.errorOccurred.connect(lambda error, message, i=slot: self._audio_error(i, message))
             self.outputs.append(output)
             self.players.append(player)
@@ -311,12 +319,38 @@ class MediaSession(QWidget):
         if player.activeVideoTrack() != -1:
             player.setActiveVideoTrack(-1)
 
+    def _on_audio_status(self, slot, status):
+        if self.disposed or self.audio_paths[slot] is None:
+            return
+        if status == QMediaPlayer.MediaStatus.LoadedMedia and self.position > 0:
+            player = self.players[slot]
+            target = round(self.position * 1000)
+            if player.isSeekable() and abs(player.position() - target) > 80:
+                player.setPosition(target)
+                self._last_audio_seek[slot] = time.perf_counter()
+
+    def _primary_audio_slot(self):
+        fallback = None
+        for i, audio_path in enumerate(self.audio_paths):
+            if audio_path is None or self.players[i].error() != QMediaPlayer.Error.NoError:
+                continue
+            if self.audio_controls[i][0].isChecked():
+                return i
+            if fallback is None:
+                fallback = i
+        return fallback
+
     def _change_audio(self, slot):
         enabled, volume = self.audio_controls[slot]
         output = self.outputs[slot]
         level = min(1., self.volume * volume.value() / 100)
         output.setVolume(.5 + .5 * level if self.night and level else level)
         output.setMuted(self.muted or not enabled.isChecked())
+        if hasattr(self, "players") and slot < len(self.players) and self.playing and enabled.isChecked():
+            self._audio_clock_slot = self._primary_audio_slot()
+            self._audio_clock_ms = None
+            self._audio_clock_at = time.perf_counter()
+            self._align_audio(slot, self.position, force=True)
 
     def set_volume(self, volume, *, muted=None, night=None):
         self.volume = volume
@@ -333,12 +367,39 @@ class MediaSession(QWidget):
             self.active_total += now - self.anchor_clock
             self.anchor_position = self._time(now)
             self.anchor_clock = now
+            self._audio_started_at = now
         self.speed = speed
         for player in self.players:
             player.setPlaybackRate(speed)
 
     def _time(self, now):
-        return self.anchor_position + (now - self.anchor_clock) * self.speed
+        slot = self._primary_audio_slot()
+        if slot is None:
+            return self.anchor_position + (now - self.anchor_clock) * self.speed
+        player = self.players[slot]
+        if player.mediaStatus() == QMediaPlayer.MediaStatus.EndOfMedia:
+            if self._audio_ended_at is None:
+                self._audio_ended_at = now
+                self._audio_ended_pos = max(self.anchor_position, player.position() / 1000.0)
+            return self._audio_ended_pos + max(0.0, now - self._audio_ended_at) * self.speed
+        pos_ms = player.position()
+        if self._audio_clock_slot != slot:
+            self._audio_clock_slot = slot
+            self._audio_clock_ms = None
+            self._audio_clock_at = now
+        if self._audio_clock_ms is None:
+            start_ms = round(self.anchor_position * 1000)
+            if abs(pos_ms - start_ms) > 10 and pos_ms >= max(0, start_ms - 50):
+                self._audio_clock_ms = pos_ms
+                self._audio_clock_at = now
+            elif now - self._audio_started_at < 1.2:
+                return self.anchor_position
+            else:
+                return self.anchor_position + (now - self._audio_started_at - 1.2) * self.speed
+        if pos_ms != self._audio_clock_ms:
+            self._audio_clock_ms = pos_ms
+            self._audio_clock_at = now
+        return (self._audio_clock_ms / 1000.0) + min(max(0.0, now - self._audio_clock_at), 0.15) * self.speed
 
     def _active(self, now):
         return self.active_total + (now - self.anchor_clock if self.playing else 0.)
@@ -347,18 +408,36 @@ class MediaSession(QWidget):
         player = self.players[slot]
         if self.audio_paths[slot] is None or player.error() != QMediaPlayer.Error.NoError:
             return
+        if player.mediaStatus() == QMediaPlayer.MediaStatus.EndOfMedia and not force:
+            return
         target = round(position * 1000)
         if target >= player.duration() > 0:
             return
-        if player.isSeekable() and (force or abs(player.position() - target) > 120):
-            player.setPosition(target)
+        now = time.perf_counter()
+        if force:
+            if player.isSeekable() and abs(player.position() - target) > 40:
+                player.setPosition(target)
+                self._last_audio_seek[slot] = now
+        else:
+            # Never seek the primary audio clock mid-playback; only align a secondary unmuted track if drift is large.
+            primary = self._primary_audio_slot()
+            if slot != primary and self.audio_controls[slot][0].isChecked():
+                if player.isSeekable() and abs(player.position() - target) > 250 and now - self._last_audio_seek[slot] >= 1.5:
+                    player.setPosition(target)
+                    self._last_audio_seek[slot] = now
         if player.playbackState() != QMediaPlayer.PlaybackState.PlayingState:
             player.play()
 
     def _start(self):
         self.playing = True
+        now = time.perf_counter()
         self.anchor_position = self.position
-        self.last_audio_check = self.anchor_clock = time.perf_counter()
+        self.last_audio_check = self.anchor_clock = self._audio_started_at = now
+        self._audio_clock_slot = self._primary_audio_slot()
+        self._audio_clock_ms = None
+        self._audio_clock_at = now
+        self._audio_ended_at = None
+        self._audio_ended_pos = self.position
         for slot in range(len(self.players)):
             self._align_audio(slot, self.position, force=True)
         self.playing_changed.emit(True)

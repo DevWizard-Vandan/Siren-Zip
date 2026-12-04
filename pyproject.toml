@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "siren-zip"
+version = "0.2.0"
+description = "Research prototype for compact video archives with the SIREN-VLC comparison player."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+dependencies = [
+  "av>=18.1.1",
+  "numpy>=1.24.0",
+  "opencv-python>=4.8.0",
+  "pillow>=10.0.0",
+  "PySide6>=6.5.0",
+  "sounddevice>=0.4.6",
+  "zstandard>=0.22.0",
+]
+
+[project.optional-dependencies]
+neural = [
+  "torch>=2.0.0",
+  "torchvision>=0.15.0",
+  "torchmetrics>=1.0.0",
+  "scipy>=1.10.0",
+  "tqdm>=4.65.0",
+  "lz4>=4.3.0",
+  "websockets>=12.0.0",
+]
+research = [
+  "matplotlib>=3.7.0",
+  "psutil>=7.2.2",
+  "threadpoolctl>=3.6.0",
+  "yt-dlp>=2024.0.0",
+]
+packaging = [
+  "pyinstaller>=6.0.0",
+]
+dev = [
+  "pytest>=8.0.0",
+]
+all = [
+  "siren-zip[neural,research,packaging,dev]",
+]
+
+[project.scripts]
+siren-zip = "src.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+cache_dir = ".runtime/pytest_cache"

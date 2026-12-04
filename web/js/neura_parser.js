@@ -42,6 +42,11 @@ class NeuraParser {
         } else if (magic === "NEUR") {
             this.version = 1;
             this._parseHeaderV1();
+        } else if (magic.startsWith("PK")) {
+            throw new Error(
+                "This file uses a ZIP-framed experimental .neura profile (hybrid/sparse). " +
+                "The WebGPU browser player supports NEU2/NEUR neural containers only; open this file in the SIREN-VLC desktop player."
+            );
         } else {
             throw new Error(`Unrecognized .neura container magic bytes: '${magic}'. Expected 'NEU2' or 'NEUR'.`);
         }

@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 import os
 import sys
-import zipfile
 
 
 def _report_windows_desktop() -> None:
@@ -135,13 +134,20 @@ def main() -> None:
     # Add project root to path
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+    from src.player.neura_probe import inspect_neura
+
     if args.file and not os.path.isfile(args.file):
         raise FileNotFoundError(args.file)
     if args.baseline and not os.path.isfile(args.baseline):
         raise FileNotFoundError(args.baseline)
-    packaged = any(path and path.lower().endswith(".neura") and zipfile.is_zipfile(path)
-                   for path in (args.file, args.baseline))
-    if args.base_only and not packaged:
+    descriptors = [
+        inspect_neura(path)
+        for path in (args.file, args.baseline)
+        if path and path.lower().endswith(".neura")
+    ]
+    packaged = any(desc.is_experimental_zip for desc in descriptors)
+    has_hybrid = any(desc.is_hybrid_mvp for desc in descriptors)
+    if args.base_only and not has_hybrid:
         raise ValueError("--base-only is supported only for the hybrid MVP profile")
     if args.device != "auto" and not packaged:
         raise ValueError("--device is supported only for experimental ZIP profiles")

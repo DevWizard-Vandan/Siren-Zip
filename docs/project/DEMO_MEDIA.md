@@ -13,7 +13,7 @@ The executable scripts resolve these paths from the repository root. Keep local 
 | Vidyo4 | datasets/quality_holdout_2026_11_18/vidyo4_720p_60fps.reference.mp4 | runs/eri_matched_2026_11_30/vidyo4/attempt_2/candidate.neura |
 | Johnny | datasets/heldout_2026_11_12/Johnny_bt709_interpretation.ffv1.mkv | runs/heldout_2026_11_12/Johnny/20pct/Johnny_av1.neura |
 
-Use **Open → Open File** to start a fresh export from media you can use for the demo. See the [public benchmark protocol](../research/protocols/PUBLIC_BENCHMARK_PROTOCOL.md) and [dataset guide](../../datasets/README.md) for research inputs.
+Use **Open → Open File** to start a fresh export from media you can use for the demo. To add custom pairs to the **Library** menu without editing source files, set `SIREN_COMPARISON_MANIFEST` to a JSON file containing `[{"title": "...", "original": "...", "archive": "..."}]` (relative paths resolve from the manifest's folder). See the [public benchmark protocol](../research/protocols/PUBLIC_BENCHMARK_PROTOCOL.md) and [dataset guide](../../datasets/README.md) for research inputs.
 
 The legacy repository samples, e.g. Movie_Trailer_1080p.mp4 and cinema_full.neura, support existing script and web workflows. Before using any pair for measurement, verify the same time range and decoded frame alignment. The existing bundled trailer files differ in duration.
 
