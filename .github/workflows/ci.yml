@@ -8,7 +8,11 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -17,10 +21,15 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install system media & Qt offscreen dependencies
+      - name: Install system media & Qt offscreen dependencies (Linux)
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg libegl1 libgl1 libglib2.0-0 libfontconfig1 libxkbcommon0 libdbus-1-3 libxcb-cursor0
+
+      - name: Install FFmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
 
       - name: Install project dependencies
         run: |
@@ -32,7 +41,7 @@ jobs:
           siren-zip --help
           python -c "from pathlib import Path; p = Path('Siren-VLC.spec'); s = p.read_text() if p.exists() else ''; assert 'C:/' not in s"
 
-      - name: Run pytest suite
+      - name: Run full pytest suite
         env:
           QT_QPA_PLATFORM: offscreen
-        run: python -m pytest -q -k "not test_delta_compressor"
+        run: python -m pytest -q

@@ -167,6 +167,7 @@ class DeltaCompressor:
 
         data_offset = 4 + meta_len
         int8_buffer = np.frombuffer(raw_bytes, dtype=np.int8, offset=data_offset).copy()
+        flat_tensor = torch.from_numpy(int8_buffer).to(target_device, dtype=torch.float32)
 
         state_dict: Dict[str, torch.Tensor] = {}
 
@@ -177,17 +178,17 @@ class DeltaCompressor:
             offset = item["o"]
             length = item["l"]
 
-            # Sub-array slice without copying
-            q_slice = int8_buffer[offset : offset + length].reshape(shape)
-
-            diff_tensor = torch.from_numpy(q_slice).to(target_device, dtype=torch.float32, non_blocking=True)
+            diff_tensor = flat_tensor[offset : offset + length].view(shape)
             if scale != 1.0:
                 diff_tensor = diff_tensor * scale
 
             if not is_keyframe and prev_state_dict is not None and key in prev_state_dict:
-                reconstructed = prev_state_dict[key].to(target_device) + diff_tensor
+                prev_tensor = prev_state_dict[key]
+                if prev_tensor.device != target_device:
+                    prev_tensor = prev_tensor.to(target_device)
+                reconstructed = prev_tensor + diff_tensor
             else:
-                reconstructed = diff_tensor
+                reconstructed = diff_tensor if scale != 1.0 else diff_tensor.clone()
 
             state_dict[key] = reconstructed
 

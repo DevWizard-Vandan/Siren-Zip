@@ -60,6 +60,8 @@ class NeuralStreamClient:
         self._stop_event = threading.Event()
         self._async_loop: Optional[asyncio.AbstractEventLoop] = None
         self._client_thread: Optional[threading.Thread] = None
+        self._active_ws: Any = None
+        self._receive_task: Optional[asyncio.Task[None]] = None
 
         # Model & Weights State
         self.model: Optional[nn.Module] = None
@@ -213,17 +215,21 @@ class NeuralStreamClient:
             try:
                 print(f"[CLIENT] Connecting to {self.url}...", flush=True)
                 async with websockets.connect(self.url, max_size=32 * 1024 * 1024) as ws:
+                    self._active_ws = ws
                     self.is_connected = True
-                    async for message in ws:
-                        if self._stop_event.is_set():
-                            break
+                    try:
+                        async for message in ws:
+                            if self._stop_event.is_set():
+                                break
 
-                        if isinstance(message, bytes) and len(message) > 0:
-                            p_type = message[0]
-                            if p_type == PACKET_TYPE_HANDSHAKE:
-                                self._handle_handshake_packet(message)
-                            elif p_type == PACKET_TYPE_CHUNK_DATA:
-                                self._handle_chunk_packet(message)
+                            if isinstance(message, bytes) and len(message) > 0:
+                                p_type = message[0]
+                                if p_type == PACKET_TYPE_HANDSHAKE:
+                                    self._handle_handshake_packet(message)
+                                elif p_type == PACKET_TYPE_CHUNK_DATA:
+                                    self._handle_chunk_packet(message)
+                    finally:
+                        self._active_ws = None
 
             except (websockets.exceptions.ConnectionClosed, ConnectionRefusedError, OSError) as e:
                 self.is_connected = False
@@ -333,10 +339,23 @@ class NeuralStreamClient:
         def _run_thread() -> None:
             self._async_loop = asyncio.new_event_loop()
             asyncio.set_event_loop(self._async_loop)
+
+            async def _runner() -> None:
+                self._receive_task = asyncio.current_task()
+                await self._async_receive_loop()
+
             try:
-                self._async_loop.run_until_complete(self._async_receive_loop())
-            except Exception:
+                self._async_loop.run_until_complete(_runner())
+            except (asyncio.CancelledError, Exception):
                 pass
+            finally:
+                pending = [t for t in asyncio.all_tasks(self._async_loop) if not t.done()]
+                for task in pending:
+                    task.cancel()
+                if pending:
+                    self._async_loop.run_until_complete(asyncio.gather(*pending, return_exceptions=True))
+                self._async_loop.close()
+                self._receive_task = None
 
         self._client_thread = threading.Thread(target=_run_thread, daemon=True, name="NeuralStreamClient")
         self._client_thread.start()
@@ -350,10 +369,19 @@ class NeuralStreamClient:
         self._stop_event.set()
 
         if self._async_loop and self._async_loop.is_running():
-            self._async_loop.call_soon_threadsafe(self._async_loop.stop)
+            def _shutdown() -> None:
+                if self._active_ws is not None:
+                    asyncio.create_task(self._active_ws.close())
+                if self._receive_task is not None and not self._receive_task.done():
+                    self._receive_task.cancel()
+
+            try:
+                self._async_loop.call_soon_threadsafe(_shutdown)
+            except RuntimeError:
+                pass
 
         if self._client_thread and self._client_thread.is_alive():
-            self._client_thread.join(timeout=1.0)
+            self._client_thread.join(timeout=2.0)
 
         self.is_connected = False
         print("[CLIENT] Siren-Cast Stream Client stopped.", flush=True)

@@ -264,9 +264,11 @@ class NeuralBroadcastServer:
             self.stream_width = w if w > 0 else 1280
             self.stream_height = h if h > 0 else 720
 
-        # Build Handshake packet
+        # Build Handshake packet and notify any clients that connected early
         with self._packet_lock:
             self._handshake_packet = self._build_handshake_packet()
+            handshake_packet = self._handshake_packet
+        self._broadcast_packet_sync(handshake_packet)
 
         # Initialize Base Model Shell
         model = self._build_model()
@@ -415,9 +417,12 @@ class NeuralBroadcastServer:
         self._stop_event.clear()
 
         # Start Asyncio WebSocket Server in dedicated background thread
+        self._async_stop_event: Optional[asyncio.Event] = None
+
         def _run_async_server() -> None:
             self._async_loop = asyncio.new_event_loop()
             asyncio.set_event_loop(self._async_loop)
+            self._async_stop_event = asyncio.Event()
 
             async def _main() -> None:
                 self._ws_server = await websockets.serve(
@@ -427,12 +432,30 @@ class NeuralBroadcastServer:
                     max_size=32 * 1024 * 1024,  # 32 MB max message
                 )
                 print(f"[BROADCAST] WebSocket Neural Stream listening at ws://{self.host}:{self.port}", flush=True)
-                await asyncio.Future()  # run forever
+                await self._async_stop_event.wait()
+
+                if self._ws_server:
+                    self._ws_server.close()
+                    await self._ws_server.wait_closed()
+                with self._clients_lock:
+                    clients = list(self.connected_clients)
+                for client in clients:
+                    try:
+                        await client.close()
+                    except Exception:
+                        pass
 
             try:
                 self._async_loop.run_until_complete(_main())
             except Exception:
                 pass
+            finally:
+                pending = [t for t in asyncio.all_tasks(self._async_loop) if not t.done()]
+                for task in pending:
+                    task.cancel()
+                if pending:
+                    self._async_loop.run_until_complete(asyncio.gather(*pending, return_exceptions=True))
+                self._async_loop.close()
 
         self._server_thread = threading.Thread(target=_run_async_server, daemon=True, name="NeuralBroadcastServer")
         self._server_thread.start()
@@ -451,23 +474,10 @@ class NeuralBroadcastServer:
         self.is_running = False
         self._stop_event.set()
 
-        if self._async_loop and self._async_loop.is_running():
-            async def _cleanup():
-                if self._ws_server:
-                    self._ws_server.close()
-                    await self._ws_server.wait_closed()
-                with self._clients_lock:
-                    for client in list(self.connected_clients):
-                        try:
-                            await client.close()
-                        except Exception:
-                            pass
-            try:
-                future = asyncio.run_coroutine_threadsafe(_cleanup(), self._async_loop)
-                future.result(timeout=1.0)
-            except Exception:
-                pass
-            self._async_loop.call_soon_threadsafe(self._async_loop.stop)
+        if self._async_loop and self._async_loop.is_running() and self._async_stop_event is not None:
+            self._async_loop.call_soon_threadsafe(self._async_stop_event.set)
+        if self._server_thread and self._server_thread.is_alive():
+            self._server_thread.join(timeout=2.0)
 
         if self._trainer_thread and self._trainer_thread.is_alive():
             self._trainer_thread.join(timeout=2.0)

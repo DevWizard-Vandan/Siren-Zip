@@ -18,6 +18,7 @@
 | If you want to&hellip; | Read this first |
 | :--- | :--- |
 | **Launch &amp; demonstrate SIREN-VLC** | [Demo Media &amp; Outputs](project/DEMO_MEDIA.md) &rarr; [Presentation Guide](PRESENTATION_SCRIPT.md) |
+| **Browse the CLI &amp; `scripts/` tools** | [Scripts Directory Guide](../scripts/README.md) &rarr; [CLI Entrypoint](../src/cli.py) |
 | **Understand the `.neura` contracts** | [Cold-Storage Acceptance Criteria](architecture/COLD_STORAGE_CRITERIA.md) &rarr; [Experimental Profiles](architecture/EXPERIMENTAL_PROFILES.md) |
 | **Inspect the hybrid CNN prototype** | [Hybrid MVP Architecture](architecture/HYBRID_MVP.md) &rarr; [Matched-Size Comparison](research/results/MATCHED_SIZE_RESULTS.md) |
 | **Review jury &amp; paper materials** | [Jury Runbook](jury_2026_11_18/JURY_RUNBOOK.md) &rarr; [Technical Brief](jury_2026_11_18/TECHNICAL_BRIEF.md) &rarr; [LaTeX Manuscript](siren_zip_paper/README.md) |

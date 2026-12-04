@@ -7,7 +7,6 @@ from queue import Empty, Full, Queue
 import tempfile
 from threading import Event, Lock
 import time
-import zipfile
 
 import av
 from av.video.reformatter import VideoReformatter
@@ -17,6 +16,7 @@ from PySide6.QtCore import QThread, Signal
 from src.hybrid.archive_export import Cancelled, hash_file
 from src.hybrid.media_capture import BT709_RGB, LEGACY_RGB, PyAVCapture, validate_bt709_frame
 from src.hybrid.package import HybridReader, open_archive
+from src.player.neura_probe import inspect_neura
 
 
 @dataclass(frozen=True)
@@ -348,7 +348,7 @@ class TrackWorker(QThread):
             limit = 960 if self.comparison else 1920
             if self.path.suffix.lower() != ".neura":
                 track = StandardTrack(self.path, limit, self.check, self.comparison)
-            elif zipfile.is_zipfile(self.path):
+            elif inspect_neura(self.path).is_experimental_zip:
                 track = ArchiveTrack(self.path, limit, self.check, self.options)
             else:
                 track = LegacyTrack(self.path, limit, self.check)
