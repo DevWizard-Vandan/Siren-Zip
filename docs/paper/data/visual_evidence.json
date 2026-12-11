@@ -2,12 +2,12 @@
   "screenshots": [
     {
       "file": "images/player_comparison.jpg",
-      "sha256": "9c38aae76f45d3b6502a38adf382c46f98b8f3787663a07e4f64c3833d135a9d",
+      "sha256": "e7a0fc45d6030cb36ab0466f6945793ad2df85889dc8823000115a5e2d015255",
       "pixel_dimensions": [
         1530,
-        531
+        501
       ],
-      "capture": "Actual native Windows project-player window; unmodified Computer Use JPEG",
+      "capture": "Actual native Windows project-player capture, cropped only at the OS title bar",
       "clip": "Thor arrival in Wakanda",
       "source_filename": "Thor Arrives In Wakanda.mp4",
       "source_sha256": "a4b953490a9f016baf17fdb1fd4850a500e87c64870aa6062e911dafd948f681",
@@ -18,23 +18,41 @@
       "view": "Paired source/archive at the final frame, held after natural playback and audio completion; no seeking used.",
       "source_attribution": "Avengers: Infinity War (2018), Marvel Studios; Thor arrival in Wakanda excerpt supplied by user. Copyright remains with respective owners.",
       "quality_scope": "Illustrative NVENC AV1 reference playback; no neural correction. Not part of frozen multi-rate studies or evidence of subjective equivalence.",
-      "frame_selection": "Last frame of the 312-frame clip; player reaches natural end only after submitting the final decoded frame."
+      "frame_selection": "Last frame of the 312-frame clip; player reaches natural end only after submitting the final decoded frame.",
+      "crop": {
+        "top_pixels_removed": 30,
+        "original_pixel_dimensions": [
+          1530,
+          531
+        ],
+        "original_sha256": "9c38aae76f45d3b6502a38adf382c46f98b8f3787663a07e4f64c3833d135a9d",
+        "scope": "Windows OS title bar only; player labels and full video geometry retained"
+      }
     },
     {
       "file": "images/player_standalone_seek.jpg",
-      "sha256": "9502f3962535774bbed031e76e300bfc1123fd96cfa4b1e110532fa0b337a01a",
+      "sha256": "944ef6124d659c50508495a3d7124f1a4cbc92d8ba97886013f38211981681c9",
       "pixel_dimensions": [
         1282,
-        751
+        721
       ],
-      "capture": "Actual Windows project-player window, Computer Use screenshot",
+      "capture": "Actual native Windows project-player capture, cropped only at the OS title bar",
       "clip": "KristenAndSara",
       "archive_sha256": "43b4ccd3aebf3ee6961ecf015e366bf5b75a7c288c361c16fc350f4414b4f090",
       "archive_bytes": 1425374,
       "source_size_ratio": 0.19984566148662422,
       "view": "standalone archive after paused left seek",
       "source_attribution": "Xiph test-media catalog; public-domain conversation sequences",
-      "quality_scope": "Visual application example, not proof of subjective transparency"
+      "quality_scope": "Visual application example, not proof of subjective transparency",
+      "crop": {
+        "top_pixels_removed": 30,
+        "original_pixel_dimensions": [
+          1282,
+          751
+        ],
+        "original_sha256": "9502f3962535774bbed031e76e300bfc1123fd96cfa4b1e110532fa0b337a01a",
+        "scope": "Windows OS title bar only; player labels and full video geometry retained"
+      }
     }
   ],
   "archive_bytes": {
@@ -55,7 +73,7 @@
     "baseline_report_sha256": "2fe5dca54607a54c2209cadfbb9fd073e52cda634029ca54a232a74f87e0137f",
     "revised_report_sha256": "21b301180d07cc840c06aef5e6676b90c13f4970547455f4e02cc3f424ebcc74"
   },
-  "figure_scope": "Data-derived vector charts. Screenshot files preserve the native capture JPEGs.",
+  "figure_scope": "Data-derived vector charts and native player captures with a title-bar-only crop.",
   "superseded_screenshots": [
     {
       "file": "images/player_comparison.jpg",

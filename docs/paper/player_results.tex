@@ -43,9 +43,9 @@ Hybrid CPU & 1942.6 & 295.4 & 832.4\\
 \end{tabular}
 \end{table}
 
-The original one-frame integer-millisecond timer missed 13--14 frames on the
-silent 60 fps clips. A precise timer polling twice per frame submitted all
-601 frames on both. Audio-bearing clips still lost frames because reported
+A precise timer polling twice per frame raised submissions from 587--588
+to 600 of 601 on both silent 60 fps clips (Fig.~\ref{fig:player-frames}).
+Audio-bearing clips still lost frames because reported
 audio positions advance in steps. The final revision interpolates between
 updates for at most 100 ms, then holds if reports stop. It also presents the
 first decoded frame before starting the playback clock. A paired 60 fps seek

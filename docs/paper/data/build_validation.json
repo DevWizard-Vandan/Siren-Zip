@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-11",
+  "revision": "ERI consistency and IEEE peer-review revision",
+  "authors": [
+    "Vandan Sharma",
+    "Aksh Upase",
+    "Prathamesh Upase",
+    "Om Tundurwar"
+  ],
+  "format": "IEEEtran conference, individual author blocks, IEEEtran BibTeX, Overleaf LaTeX source",
+  "page_count_including_references": 8,
+  "compiler": {
+    "version": "Tectonic 0.17.0+20260731",
+    "bibliography_engine": "BibTeX 0.99d, IEEEtran.bst 1.14",
+    "command": "tectonic -X compile --keep-logs --keep-intermediates --outdir BUILD main.tex"
+  },
+  "tex_files": {
+    "main.tex": "57a66426a14095bbcfb0575b90bd4a56e9b76bc60ce2530a1af66b54657ff41c",
+    "player_results.tex": "cf4195e8ba781897b47f7a51bfc6cea65ef35cf332270b5ba12178a0b5fc40cf",
+    "validation_results.tex": "e5c1e35d38d2bc92705e41c152b549cf14fd58ae24db410165da8bc9b64c507c"
+  },
+  "bibliography_files": {
+    "references.bib": "3d74c08541537d3847d13e5f276cb26872c5f79a5aed0f4993be156b028b8b0d"
+  },
+  "figure_files": {
+    "images/archive_bytes.pdf": "14bcf24d5186f49dc6bfb5fc8dc8a7d46d5f0c4d1d871c6a69b9eeae07c9f62f",
+    "images/conventional_vmaf.pdf": "d231f88838a023d3c79d16071aa028d53a4c0b86b7cc838d36296cdd76042017",
+    "images/neural_vmaf.pdf": "fdeca3ba7c6596521fd38f4549566d055580701870af837bd5fd9640a6d32fb5",
+    "images/player_comparison.jpg": "e7a0fc45d6030cb36ab0466f6945793ad2df85889dc8823000115a5e2d015255",
+    "images/player_frames.pdf": "d12172cc9296a1239818f0af9cc49e5ddea60f727b0d0d51f08a2c6559d14ee8",
+    "images/player_standalone_seek.jpg": "944ef6124d659c50508495a3d7124f1a4cbc92d8ba97886013f38211981681c9"
+  },
+  "data_files": {
+    "data/conventional_summary.json": "1e22e92ce30bddc70a85ff57e64ff5d261d9b007aa45c024b81fe6caca61b95e",
+    "data/eri_av1_followup.json": "30d2fb21d903015c2b979396ceecabafb981a320eeea4e7cadc5a8ba658c5f6b",
+    "data/eri_av1_followup_boxing.json": "1dbb1d22e12a4471b5c7be8db578185596f12a410cd6f5eba53d58dbdad4bfa8",
+    "data/filter_summary.json": "aa67535043dd406656455041f9a33ceb583dd9a4604aac3daf8fb0d756cdfa99",
+    "data/gpu_resource_measurement.json": "03da01055583999b1331bedfc7171cba37c7f9793cfe49ff244e90fa63c9c1fb",
+    "data/movie_demo_summary.json": "349b458372bc94c7e7509813c5abf96a1599863503246a7c046ee2e44993049b",
+    "data/neural_summary.json": "80e5a54b383813526073610886b0427203e0b32a97bebeafffaac36ad9ca34f5",
+    "data/player_summary.json": "877f9d54e40760ef96ffcb8352a420861a86a34ac569ca25a1d77773e2098893",
+    "data/unused_summary.json": "6e9c270ed7e08c4431360eb983e75db44568809db4b90b9db44e46ce3a43f74c",
+    "data/visual_evidence.json": "0b66fa4595bba1cd1c304d860b2ca43e4492b9cea30d19e0c4bd968b3d6453fc"
+  },
+  "readme_sha256": "be02892615c6bc57a675c50ba3de585cde39217006c9009674a057044c0de245",
+  "tex_log_sha256": "0f81400c9407ec8207169048e097d56a7212fc71594dbf65fa8a7ce0d3030160",
+  "bibtex_log_sha256": "0d78a60abc96272e29fc0afda82e8681d243d9ddf183989ae112163835c94c7b",
+  "validation_pdf": "Siren-Zip_IEEE_Paper_Revised.pdf",
+  "validation_pdf_sha256": "d3dff4e5e13c2d695179b8b4bf68d98c04b27c330ae94297aac91c89eae5166e",
+  "figure_count": 7,
+  "table_count": 4,
+  "reference_count": 12,
+  "visual_review": {
+    "reviewed_png_pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "render_dpi": 175,
+    "table_iii_page": 5,
+    "figure_7_page": 7,
+    "silent_clip_unique_submissions": [
+      600,
+      600
+    ],
+    "silent_clip_source_frames": [
+      601,
+      601
+    ],
+    "page_8_column_end_difference_pt": 3.25,
+    "title_bar_crop_px": 30,
+    "screenshot_note": "Full video geometry and comparison labels retained. A small remnant follows the top edge where the cursor overlay originally crossed the title-bar boundary."
+  },
+  "compilation_errors": 0,
+  "undefined_citations_or_references": 0,
+  "overfull_boxes": 0,
+  "runtime_notes": "Tectonic reported nonblocking font substitutions and three underfull paragraph warnings. Page 6 contains the two full-width plots.",
+  "frozen_benchmark_data_unchanged": true,
+  "new_measurements": false,
+  "receipt_sources": {
+    "data/eri_av1_followup.json": "30 November vidyo4 receipt from the previous Overleaf package",
+    "data/eri_av1_followup_boxing.json": "30 November Boxing Practice receipt from docs/research/evidence/matched_av1_boxing.json"
+  },
+  "historical_tests_passed": 42,
+  "software_test_scope": "Historical tests recorded for context. Current work revised and verified the paper package."
+}

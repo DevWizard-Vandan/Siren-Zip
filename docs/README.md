@@ -7,7 +7,7 @@
 [Project Overview](../README.md) &middot;
 [Demo Media](project/DEMO_MEDIA.md) &middot;
 [Presentation Guide](PRESENTATION_SCRIPT.md) &middot;
-[Manuscript Workspace](siren_zip_paper/README.md)
+[Manuscript Workspace](paper/README.md)
 
 </div>
 
@@ -21,7 +21,7 @@
 | **Browse the CLI &amp; `scripts/` tools** | [Scripts Directory Guide](../scripts/README.md) &rarr; [CLI Entrypoint](../src/cli.py) |
 | **Understand the `.neura` contracts** | [Cold-Storage Acceptance Criteria](architecture/COLD_STORAGE_CRITERIA.md) &rarr; [Experimental Profiles](architecture/EXPERIMENTAL_PROFILES.md) |
 | **Inspect the hybrid CNN prototype** | [Hybrid MVP Architecture](architecture/HYBRID_MVP.md) &rarr; [Matched-Size Comparison](research/results/MATCHED_SIZE_RESULTS.md) |
-| **Review jury &amp; paper materials** | [Jury Runbook](jury_2026_11_18/JURY_RUNBOOK.md) &rarr; [Technical Brief](jury_2026_11_18/TECHNICAL_BRIEF.md) &rarr; [LaTeX Manuscript](siren_zip_paper/README.md) |
+| **Review jury &amp; paper materials** | [Jury Runbook](jury_2026_11_18/JURY_RUNBOOK.md) &rarr; [Technical Brief](jury_2026_11_18/TECHNICAL_BRIEF.md) &rarr; [LaTeX Manuscript](paper/README.md) |
 
 ---
 
@@ -69,7 +69,7 @@ Supporting strategy, prior art, raw evidence JSONs, and plots live in [Research 
 
 | Record | Contents |
 | :--- | :--- |
-| [IEEE-Style LaTeX Project](siren_zip_paper/README.md) | Manuscript source, bibliography, generated tables, and build notes |
+| [IEEE-Style LaTeX Project](paper/README.md) | Manuscript source, bibliography, generated tables, and build notes |
 | [Jury Runbook](jury_2026_11_18/JURY_RUNBOOK.md) &amp; [Technical Brief](jury_2026_11_18/TECHNICAL_BRIEF.md) | Rehearsal checklist, fallback clips, and defense notes |
 | [November Research Checkpoint](research/results/NOVEMBER_CHECKPOINT_2026_11_18.md) | Consolidated scope and measured checkpoint as of 18 November |
 | [November Sprint](project/NOVEMBER_SPRINT_2026_11_12.md) &amp; [End-Semester Plan](project/END_SEM_COMPLETION_PLAN.md) | Dated milestones, completed deliverables, and open items |

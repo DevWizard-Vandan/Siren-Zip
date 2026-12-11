@@ -24,25 +24,29 @@ and occupies 1,425,374 bytes.}
 \end{figure}
 
 \begin{table}[!t]
-\caption{New-source native AV1 under frozen whole-archive ceilings}
+\caption{New-source native AV1 under frozen whole-archive ceilings. VMAF p5
+is the fifth percentile.}
 \label{tab:unused}
 \centering\small
-\begin{tabular}{llrrr}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Source & Ceiling & Bytes & RGB dB & VMAF\\
+Source & Ceiling & Bytes & RGB dB & Mean VMAF & p5\\
 \midrule
-Johnny & 20\% & 1,327,498 & 43.447 & 96.023\\
-Johnny & 30\% & 1,992,727 & 44.108 & 96.352\\
-Kristen/Sara & 20\% & 1,425,374 & 42.540 & 96.066\\
-Kristen/Sara & 30\% & 2,128,623 & 43.344 & 96.552\\
+Johnny & 20\% & 1,327,498 & 43.45 & 96.02 & 95.31\\
+Johnny & 30\% & 1,992,727 & 44.11 & 96.35 & 95.74\\
+Kristen/Sara & 20\% & 1,425,374 & 42.54 & 96.07 & 95.41\\
+Kristen/Sara & 30\% & 2,128,623 & 43.34 & 96.55 & 96.01\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 The four points use the original native AV1 encoder settings at 20\% and 30\%.
 Complete achieved ratios are 19.9483\%, 29.9447\%, 19.9846\% and 29.8445\%,
-respectively. All 2,404 reconstructed frames pass independent native RGB
-and perceptual audits, and source-free decoding reproduces the RGB hashes.
+respectively. All meet the numerical screen of at most 30\% of source
+bytes and at least 40 dB RGB PSNR, 95 mean VMAF and 90 p5 VMAF.
+Independent audits cover all 2,404 frames, and source-free decoding
+reproduces the RGB hashes.
 Audio equality is not applicable to these silent inputs.
 Figure~\ref{fig:standalone-player} illustrates the source-free viewer path.
 

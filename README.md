@@ -13,10 +13,10 @@
 
 [Quick Start](#quick-start) &middot;
 [Architecture](#architecture) &middot;
-[Playback & Export](#playback-and-export) &middot;
-[Archive Formats](#the-neura-format-family) &middot;
 [Measured Results](#measured-results) &middot;
-[Documentation](docs/README.md)
+[Playback &amp; Export](#playback-and-export) &middot;
+[Repository Map](#repository-map) &middot;
+[Paper &amp; Datasets](docs/paper/README.md)
 
 </div>
 
@@ -24,18 +24,18 @@
 
 ## Why Siren-Zip Exists
 
-High-resolution video archives sit at an awkward crossroads: keep every frame intact and storage bills balloon, or re-encode aggressively and risk losing subtle texture, audio priming, or frame-accurate timing.
+High-resolution video archives sit at an awkward crossroads: keep every frame intact and storage costs balloon, or re-encode aggressively and risk losing subtle texture, audio priming, or frame-accurate timing.
 
-**Siren-Zip** is an experimental laboratory and desktop workbench built to test that boundary honestly. Every archive candidate is held to a single fail-closed standard: **whole-file bytes** (video, residual or neural payloads, audio, indexes, and manifests combined) must stay at or below **30% of the already-compressed source** while passing same-content numerical and visual checks ([Acceptance criteria](docs/architecture/COLD_STORAGE_CRITERIA.md)).
+**Siren-Zip** is an experimental archival workbench and offline desktop player (**SIREN-VLC**) built to test that boundary honestly. Every archive candidate is held to a single fail-closed standard: **whole-file bytes** (video, residual or neural payloads, copied audio, indexes, and SHA-256 manifests combined) must stay at or below **30% of the already-compressed source** while passing same-content numerical and visual checks ([Acceptance criteria](docs/architecture/COLD_STORAGE_CRITERIA.md)).
 
 > [!NOTE]
-> A result that clears the numerical screen qualifies for controlled viewing—not an automatic claim of visual transparency. Conventional AV1 baselines remain strong, and a general neural compression advantage remains an active research target.
+> Clearing the numerical screen (`RGB PSNR >= 40 dB`, `VMAF mean >= 95`, `VMAF p5 >= 90`) qualifies a candidate for controlled viewing&mdash;it is not an automatic claim of visual transparency. On matched-size tests, conventional AV1 remains stronger than our neural residual prototype.
 
 ---
 
 ## Architecture
 
-Siren-Zip unifies two distinct `.neura` archival lineages behind a single inspection workspace (**SIREN-VLC**), alongside a live neural broadcaster (**Siren-Cast**) and an experimental **WebGPU** player:
+Siren-Zip unifies `.neura` ZIP archival profiles (`siren-sparse-residual-v1` and `siren-hybrid-mvp-v1`) alongside legacy neural containers (`NEU2` / `NEUR`), a live neural broadcaster (**Siren-Cast**), and an experimental **WebGPU** viewer behind a single probe and inspection workspace:
 
 ```mermaid
 flowchart LR
@@ -56,121 +56,58 @@ flowchart LR
 
 ---
 
+## Measured Results
+
+Every figure below counts **complete `.neura` archive bytes** (including container metadata and copied audio where present) against the compressed source under same-content evaluation:
+
+| Benchmark Case | Complete Archive Size | Native RGB PSNR | VMAF (Mean / p5) | Measured Outcome &amp; Evidence |
+| :--- | :---: | :---: | :---: | :--- |
+| **Vidyo4** *(720p60, 2-pass libaom AV1)* | `29.17%` (`2,344,511 B`) | **42.68 dB** | **96.15** / **95.33** | Passed numerical screen ([receipt](docs/research/results/MATCHED_AV1_RESULTS_2026_11_30.md)) |
+| **Johnny** *(720p60, native AV1, BT.709)* | `19.95%` (`1,327,498 B`) | **43.45 dB** | **96.02** mean | Passed at 20% &amp; 30% budgets ([receipt](docs/research/results/HELDOUT_RESULTS_2026_11_12.md)) |
+| **KristenAndSara** *(720p60, native AV1, BT.709)* | `19.98%` (`1,425,374 B`) | **42.54 dB** | **96.07** mean | Passed at 20% &amp; 30% budgets ([receipt](docs/research/results/HELDOUT_RESULTS_2026_11_12.md)) |
+| **Thor 4K** *(312f 2160p, 2-pass libaom AV1 + AAC)* | `25.41%` (`7,661,212 B`) | **41.17 dB** | **93.28** / **75.34** | Improved over NVENC (`89.90` VMAF), below `95` screen ([receipt](docs/research/results/ARCHIVAL_ENCODER_RESULTS_2026_11_18.md)) |
+| **Boxing Practice** *(4K60, 2-pass libaom AV1)* | `29.58%` (`1,484,483 B`) | **37.99 dB** | **89.79** / **82.37** | Below numerical screen; keep original ([receipt](docs/research/results/MATCHED_AV1_RESULTS_2026_11_30.md)) |
+| **Shang-Chi** *(matched-budget hybrid vs. AV1)* | `27.81%` (`2,272,045 B`) | **40.64 dB** (hybrid) | &mdash; | **Honest negative finding:** matched-size AV1 (`27.75%`) scored **42.29 dB** ([receipt](docs/research/results/MATCHED_SIZE_RESULTS.md)) |
+
+Read the full 8-page IEEEtran manuscript in [`docs/paper/`](docs/paper/README.md) ([`main.tex`](docs/paper/main.tex)).
+
+---
+
 ## Quick Start
 
 **Prerequisites:** Python 3.11+ with `ffmpeg` and `ffprobe` on `PATH` for export and media auditing. Run commands from the repository root.
 
-### 1. Prepare Your Environment
-
-Choose a full research environment or a leaner install profile defined in [`pyproject.toml`](pyproject.toml):
+### 1. Environment Setup
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[all]"
 ```
 
-<details>
-<summary>Alternative install profiles (<code>requirements.txt</code> or lightweight player-only)</summary>
+For a leaner player-only install, run `pip install -e .` (see [`pyproject.toml`](pyproject.toml)).
+
+### 2. Encode, Audit, and Launch SIREN-VLC
 
 ```powershell
-# Lightweight desktop player & ZIP archive verification only
-.\.venv\Scripts\python.exe -m pip install -e .
+# Encode a native SDR AV1 .neura archive under the 30% byte budget
+.\.venv\Scripts\python.exe scripts/encode_archive.py --source local_media/clip.mp4 --output-dir runs/clip_run
 
-# Traditional full requirements install
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
+# Independently audit a .neura archive against its source
+siren-zip audit --source local_media/clip.mp4 --archive runs/clip_run/candidate.neura --output-dir runs/clip_audit
 
-</details>
-
-### 2. Launch SIREN-VLC or Use the Unified CLI
-
-Double-click **[Open-Siren-Zip.cmd](Open-Siren-Zip.cmd)** in File Explorer (which opens the default 4K trailer comparison paused on frame 1 when those local files exist), or drive workflows from the terminal:
-
-```powershell
-# Unified CLI (available after pip install -e .)
+# Launch the offline SIREN-VLC comparison player (or double-click Open-Siren-Zip.cmd)
 siren-zip play --empty
-siren-zip play --file movie_trailer_4k.neura --baseline movie_trailer_4k.mkv
-siren-zip inspect shangchi_13s_hybrid_mvp.neura
-siren-zip web
+siren-zip play --file local_media/movie_trailer_4k.neura --baseline local_media/movie_trailer_4k.mkv
 
-# Or invoke scripts directly without editable install
-.\.venv\Scripts\python.exe scripts/launch_vlc.py --empty
+# Inspect container headers/manifests or start the experimental WebGPU viewer
+siren-zip inspect local_media/shangchi_13s_hybrid_mvp.neura
+siren-zip web
 ```
 
 > [!TIP]
-> Local trailers and benchmark footage stay out of Git, so a fresh checkout starts cleanly in empty-player mode. Point `SIREN_COMPARISON_MANIFEST` to a JSON list of `{title, original, archive}` entries to customize the **Library** menu—see [Demo Media & Outputs](docs/project/DEMO_MEDIA.md).
+> Local trailers, test footage, and checkpoints are gitignored under `local_media/` and `checkpoints/`, so a fresh checkout starts cleanly in empty-player mode. Point `SIREN_COMPARISON_MANIFEST` to a JSON list of `{title, original, archive}` entries to customize the **Library** menu ([Demo Media Guide](docs/project/DEMO_MEDIA.md)).
 
----
-
-## Playback and Export
-
-1. **Open or Compare** &mdash; Drop an `.mp4`, `.mkv`, or `.neura` file into SIREN-VLC, drop a matching source + archive pair together, or pick a preset from **Open &rarr; Comparison library**.
-2. **Export to `.neura`** &mdash; With an eligible MP4/MKV open, choose **Export .neura**. Pick quality, speed, and encoder (**Automatic** prefers NVIDIA AV1 hardware encoding and falls back to `libaom` software AV1). Progress updates live and supports clean cancellation.
-3. **Inspect Side by Side** &mdash; Select **Open comparison** when export finishes. Scrub the shared timeline, toggle panes (`1` / `2` / `3`), listen to independent audio tracks, and export telemetry snapshots as JSON or CSV.
-
-> [!IMPORTANT]
-> Export currently accepts unrotated, constant-frame-rate, 8-bit SDR sources with either no audio or a single AAC/Opus track. Read the [profile reference](docs/architecture/EXPERIMENTAL_PROFILES.md) for container invariants and decoder details.
-
-| Action | Shortcut / Control |
-| :--- | :--- |
-| Play or pause | **Space** |
-| Seek along timeline | Timeline slider or **Left** / **Right** |
-| Toggle fullscreen | **F11** or double-click video |
-| Reveal controls in fullscreen | Move pointer to top or bottom edge |
-| Switch Split / Original / Archive view | **1**, **2**, or **3** (or **C** to cycle) |
-| Toggle live telemetry dashboard | **I** |
-| Exit fullscreen | **Esc** |
-
-<details>
-<summary>Preview: SIREN-VLC side-by-side comparison workspace</summary>
-
-![SIREN-VLC compares source and archive side by side](docs/siren_zip_paper/images/player_comparison.jpg)
-
-*Recorded Thor comparison from the manuscript. See clip attribution and session logs in the [movie demo report](docs/research/results/MOVIE_DEMO_RESULTS_2026_11_12.md).*
-
-</details>
-
----
-
-## The `.neura` Format Family
-
-| Profile | Container | Video Representation | Audio &amp; Extras | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **`siren-sparse-residual-v1`** (v1&ndash;v6) | ZIP + SHA-256 manifest | AV1 / H.264 MP4 base + `SPR1` Zstd 16&times;16 DCT records | Copied Opus (`.opus`/`.mka`), AAC (`.m4a`), or none | Active archival research |
-| **`siren-hybrid-mvp-v1`** | ZIP + SHA-256 manifest | H.264 MP4 base + `ResidualEnhancer` NPZ (`&le;100 KB`) | Copied Opus/Ogg + 1-bit-per-frame gate | Experimental hybrid |
-| **`NEU2` (v2 / v3)** | 128B binary header + `mmap` | Multi-chunk INT8 quantized Spatio-Temporal SIREN GOPs | Multiplexed AAC / Opus / MP3 / PCM + HDR metadata | Legacy neural + WebGPU |
-| **`NEUR` (v1)** | Binary header + payload | Single-chunk quantized SIREN video field | &mdash; | Legacy prototype |
-
----
-
-## Measured Results
-
-Every figure below counts **all archive bytes** against the compressed source under same-content evaluation:
-
-| Benchmark Case | Complete Archive Size | Measured Outcome &amp; Evidence |
-| :--- | :---: | :--- |
-| **Local 4K trailer demo** | `16.52 MiB` from `126.02 MiB` | **86.89% smaller** (visual fidelity not yet scored) |
-| **Vidyo4 preview** *(2-pass AV1)* | `29.17%` of source | **42.68 dB** native RGB PSNR &middot; **96.15** mean VMAF (`95.33` p5) &mdash; *passed numerical screen* |
-| **Boxing Practice 4K60** *(2-pass AV1)* | `29.58%` of source | **37.99 dB** native RGB PSNR &middot; **89.79** mean VMAF (`82.37` p5) &mdash; *below picture thresholds* |
-| **Shang-Chi** *(matched budget)* | `27.81%` of source (hybrid) | **40.64 dB** native RGB PSNR (hybrid) vs. **42.29 dB** (matched-budget AV1 control) |
-
-Explore deeper numbers in the [matched-size AV1 follow-up](docs/research/results/MATCHED_AV1_RESULTS_2026_11_30.md), [hybrid comparison](docs/research/results/MATCHED_SIZE_RESULTS.md), and [IEEE-style manuscript](docs/siren_zip_paper/main.tex).
-
----
-
-## Repository Map
-
-| Directory | Purpose |
-| :--- | :--- |
-| [`src/`](src/) | Container I/O, `.neura` probe &amp; CLI, AV1/hybrid export, neural INR models, GPU kernels, and SIREN-VLC UI |
-| [`scripts/`](scripts/) | 85 entry points for desktop/web launch, encoding, media auditing, benchmarks, and packaging |
-| [`tests/`](tests/) | Regression &amp; integration tests for containers, quality gates, live streaming, and Qt sessions |
-| [`web/`](web/) | Experimental WebGPU compute-shader player (`NEU2`/`NEUR` + Siren-Cast live receiver) |
-| [`docs/`](docs/README.md) | Curated documentation hub, protocols, measured results, jury runbooks, and LaTeX paper |
-| [`datasets/`](datasets/) | Benchmark acquisition records, hashes, and manifests (large media remains local) |
-| [`checkpoints/`](checkpoints/) &amp; [`samples/legacy/`](samples/legacy/) | Reference neural weights and a tracked legacy `.neura` container |
-
-Run the automated test suite offscreen:
+### 3. Run the Automated Test Suite
 
 ```powershell
 $env:QT_QPA_PLATFORM = "offscreen"
@@ -179,8 +116,37 @@ $env:QT_QPA_PLATFORM = "offscreen"
 
 ---
 
-<div align="center">
+## Playback and Export
 
-Licensed under the [MIT License](LICENSE). See the [public benchmark protocol](docs/research/protocols/PUBLIC_BENCHMARK_PROTOCOL.md) for media provenance.
+1. **Open or Compare** &mdash; Drop an `.mp4`, `.mkv`, or `.neura` file into SIREN-VLC, drop a matching source + archive pair together, or pick a preset from **Open &rarr; Comparison library**.
+2. **Export to `.neura`** &mdash; With an eligible unrotated, constant-frame-rate, 8-bit SDR source open, choose **Export .neura**.
+3. **Inspect Side by Side** &mdash; Scrub the shared timeline, switch views (`1` Split / `2` Original / `3` Archive / `C` cycle), toggle fullscreen (`F11`), toggle live telemetry (`I`), and export session reports as JSON or CSV. See [Experimental Profiles](docs/architecture/EXPERIMENTAL_PROFILES.md) for container invariants.
 
-</div>
+<details>
+<summary>Preview: SIREN-VLC side-by-side comparison workspace</summary>
+
+![SIREN-VLC compares source and archive side by side](docs/paper/images/player_comparison.jpg)
+
+*Recorded Thor comparison from the manuscript. See clip attribution and session logs in the [movie demo report](docs/research/results/MOVIE_DEMO_RESULTS_2026_11_12.md).*
+
+</details>
+
+---
+
+## Repository Map
+
+| Directory | Purpose |
+| :--- | :--- |
+| [`src/`](src/) | Container I/O, `.neura` probe &amp; CLI, AV1/hybrid export, neural INR models, GPU kernels, and SIREN-VLC Qt UI |
+| [`scripts/`](scripts/) | CLI entry points for encoding, independent auditing, VMAF/PSNR benchmarking, player launching, and packaging ([guide](scripts/README.md)) |
+| [`tests/`](tests/) | Automated `pytest` suite covering container integrity, quality gates, safety/security checks, live streaming, and Qt sessions |
+| [`datasets/`](datasets/) | Tracked benchmark acquisition manifests, provenance records, and SHA-256 checksums (no raw video binaries) |
+| [`docs/`](docs/README.md) | Documentation hub: [`docs/paper/`](docs/paper/) (8-page IEEEtran LaTeX source), [`docs/research/`](docs/research/) (protocols, results, [`evidence/`](docs/research/evidence/)), and [`docs/architecture/`](docs/architecture/) |
+| [`web/`](web/) | Experimental WebGPU compute-shader player (`NEU2`/`NEUR` + Siren-Cast live receiver) |
+| `local_media/`, `runs/`, `checkpoints/` | Local-only gitignored workspaces for demo clips, experiment outputs, and model weights |
+
+---
+
+## License &amp; Media Attribution
+
+The Siren-Zip codebase and documentation are released under the **[MIT License](LICENSE)**. Third-party copyrighted movie trailers and commercial clips used locally for offline academic benchmarking are **excluded from this repository** and remain the property of their respective rights holders; public benchmark sequences (`Johnny`, `KristenAndSara`, `FourPeople`, `ducks_take_off`, `park_joy`, `vidyo4`) are documented via manifests and SHA-256 checksums in [`datasets/`](datasets/) and the [Public Benchmark Protocol](docs/research/protocols/PUBLIC_BENCHMARK_PROTOCOL.md).

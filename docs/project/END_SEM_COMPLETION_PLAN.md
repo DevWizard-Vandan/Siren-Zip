@@ -136,7 +136,7 @@ CPU neural playback remains limited at 106/332. Offscreen presentation excludes 
 refresh and hardware audio latency. All seeks and shutdown checks passed.
 See [player results](../research/results/PLAYER_SESSION_RESULTS_2026_11_12.md).
 
-The Overleaf-ready IEEE-style source is in `docs/siren_zip_paper/main.tex`,
+The Overleaf-ready IEEE-style source is in `docs/paper/main.tex`,
 with the four confirmed authors, VIT affiliation and the measured results.
 Its local validation compile produces eight pages including references.
 

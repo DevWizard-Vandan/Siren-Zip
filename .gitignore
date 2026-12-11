@@ -1,16 +1,12 @@
-# Byte-compiled / optimized / DLL files
+# Python & Virtual Environments
 __pycache__/
 *.py[cod]
 *$py.class
-
-# C extensions
 *.so
-
-# Distribution / packaging
 .Python
 build/
-develop-eggs/
 dist/
+develop-eggs/
 downloads/
 eggs/
 .eggs/
@@ -25,52 +21,92 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
-
-# PyInstaller
-*.manifest
-*.spec
-
-# Installer logs
+.env
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
 pip-log.txt
 pip-delete-this-directory.txt
 
-# Unit test / coverage
-htmlcov/
+# PyInstaller (keep Siren-VLC.spec tracked for CI)
+*.manifest
+*.spec
+!Siren-VLC.spec
+
+# Test & Tool Caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
 .tox/
 .nox/
+.cache
 .coverage
 .coverage.*
-.cache
+htmlcov/
+cover/
 nosetests.xml
 coverage.xml
 *.cover
 *.py,cover
-.hypothesis/
-.pytest_cache/
-cover/
 
-# Environments
-.env
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
-# Local experiments, acquired media, and third-party setup
+# IDE, OS & Office Lock Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*.docx
+~$*.pptx
+~$*.xlsx
+
+# Local Ignored Workspaces, Media & Submission Packs
 /.runtime/
 /runs/
 /tmp/
+/local_media/
+/submission_final/
+/_archive_old_drafts/
+/demo_production/
 /project dataset videos/
 /third_party/DCVC/
-/checkpoints/dcvc_rt_2026_10_09/*.pth.tar
+/checkpoints/
+
+# Large / Copyrighted Media & .neura Archives
+*.mp4
+*.mkv
+*.webm
+*.mov
+*.avi
+*.m4a
+*.opus
+*.wav
+*.neura
+*.chunks/
+*.progress.json
+
+# Neural Model Checkpoints
+*.pth
+*.pth.tar
+*.pt
+*.ckpt
+*.onnx
+
+# Datasets Local Media & Machine-Generated Configs (keep manifests/hashes tracked)
 /datasets/**/*.yuv
 /datasets/**/*.webm
-/datasets/**/*.part
 /datasets/**/*.mp4
+/datasets/**/*.mkv
+/datasets/**/*.part
 /datasets/**/test_config.json
 
-# Generated submission and distribution files
+# Generated Bundles & Legacy Docs Artifacts
 /docs/Siren_Zip_*.zip
 /docs/Siren_Zip__*.pdf
 /docs/jury_2026_11_18/*.mp4
@@ -80,7 +116,21 @@ venv.bak/
 /*_telegram_bundle.zip
 /*_cold_storage_bundle.zip
 
-# Temporary audio, screenshots, and player exports
+# FFmpeg, Encoder Scratch & LaTeX Build Intermediates
+*.log
+ffmpeg2pass-*.log
+pass-stats*
+*.mbtree
+*.tmp
+*.part
+*.aux
+*.fls
+*.fdb_latexmk
+*.out
+*.synctex.gz
+*.toc
+
+# Temporary Player Exports & Test Screenshots (keep tracked test_target.png)
 /.chart-data-*/
 /Siren-Comparison.json
 /13_secs_audio.opus
@@ -90,22 +140,3 @@ venv.bak/
 /sharpness_verification.png
 /test_*.png
 !/test_target.png
-*.log
-
-# IDE & OS files
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Intermediate Training Dumps (preserve best checkpoints and benchmark figures)
-checkpoints/latest_*.pth
-*.chunks/
-*.progress.json
-*.neura
-*.mkv
-!/samples/legacy/trailer_sample.neura

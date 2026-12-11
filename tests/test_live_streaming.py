@@ -61,7 +61,10 @@ def test_delta_compressor() -> None:
 
 def test_live_streaming_pipeline() -> None:
     print("\n--- 2. Testing Live Broadcast Server & Stream Client ---")
-    video_path = "Movie_Trailer_1080p.mp4"
+    video_path = next(
+        (p for p in ("Movie_Trailer_1080p.mp4", "local_media/Movie_Trailer_1080p.mp4") if os.path.exists(p)),
+        "local_media/Movie_Trailer_1080p.mp4",
+    )
     if not os.path.exists(video_path):
         print(f"Skipping video file test: {video_path} not found")
         return

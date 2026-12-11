@@ -1,10 +1,11 @@
 # Demo media and local outputs
 
-The executable scripts resolve these paths from the repository root. Keep local media there so the desktop library can find it. The **Library** menu shows which pairs are available.
+The executable scripts resolve these paths from the repository root or `local_media/`. Keep local media in `local_media/` (gitignored) so the desktop library can find it without cluttering the repository root. The **Library** menu shows which pairs are available.
 
 | Comparison | Original | Archive |
 | --- | --- | --- |
 | Movie Trailer 4K, default | movie_trailer_4k.mkv | movie_trailer_4k.neura |
+| Spider-Man: Across the Spider-Verse | Spider-Man_Trailer.mp4 | demo_production/Spider-Man_Trailer.neura |
 | Avengers: Doomsday | Doomsday_Trailer.mkv | Doomsday_Trailer.neura |
 | Shang-Chi, AV1 reference | 13 secs test video.mkv | shangchi_13s_av1_1080_reference.neura |
 | Shang-Chi, neural hybrid | 13 secs test video.mkv | shangchi_13s_hybrid_mvp.neura |

@@ -93,5 +93,5 @@ slide 8 and the test receipt when discussing seeking or the live interface.
 
 See the [matched-size 4K report](../research/results/ARCHIVAL_ENCODER_RESULTS_2026_11_18.md),
 [unused-source results](../research/results/SEGMENT_ALLOCATION_RESULTS_2026_11_18.md),
-[Overleaf source and build guide](../siren_zip_paper/README.md) and
+[Overleaf source and build guide](../paper/README.md) and
 [institutional checklist](../project/SUBMISSION_REQUIREMENTS_2026_11_12.md).

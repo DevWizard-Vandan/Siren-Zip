@@ -26,7 +26,16 @@ class Comparison:
 
 def _resolve_path(raw: str | Path, base_dir: Path) -> Path:
     path = Path(raw).expanduser()
-    return path if path.is_absolute() else (base_dir / path)
+    if path.is_absolute():
+        return path
+    direct = base_dir / path
+    if direct.exists():
+        return direct
+    if base_dir == PROJECT_ROOT:
+        local = base_dir / "local_media" / path
+        if local.exists():
+            return local
+    return direct
 
 
 def _comparison(title: str, original: str | Path, archive: str | Path, *, base_dir: Path = PROJECT_ROOT) -> Comparison:
@@ -36,6 +45,7 @@ def _comparison(title: str, original: str | Path, archive: str | Path, *, base_d
 DEFAULT_COMPARISON = _comparison("Movie Trailer · 4K", "movie_trailer_4k.mkv", "movie_trailer_4k.neura")
 BUILTIN_COMPARISONS: Tuple[Comparison, ...] = (
     DEFAULT_COMPARISON,
+    _comparison("Spider-Man: Across the Spider-Verse · Demo", "Spider-Man_Trailer.mp4", "demo_production/Spider-Man_Trailer.neura"),
     _comparison("Avengers: Doomsday · Full trailer", "Doomsday_Trailer.mkv", "Doomsday_Trailer.neura"),
     _comparison("Shang-Chi · AV1 reference", "13 secs test video.mkv", "shangchi_13s_av1_1080_reference.neura"),
     _comparison("Shang-Chi · Neural hybrid", "13 secs test video.mkv", "shangchi_13s_hybrid_mvp.neura"),

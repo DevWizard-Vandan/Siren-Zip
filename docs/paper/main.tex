@@ -17,25 +17,25 @@
 \title{Siren-Zip: Evaluating Hybrid Neural Video Archives under Complete Storage Budgets}
 \author{
 \IEEEauthorblockN{Vandan Sharma}
-\IEEEauthorblockA{\textit{Computer Science Engineering (AI\&ML)}\\
+\IEEEauthorblockA{\textit{Computer Science \& Engineering (AI \& ML)}\\
 \textit{Vishwakarma Institute of Technology}\\
 Pune, India\\
 sharma.vandan24@vit.edu}
 \and
 \IEEEauthorblockN{Aksh Upase}
-\IEEEauthorblockA{\textit{Computer Science Engineering (AI\&ML)}\\
+\IEEEauthorblockA{\textit{Computer Science \& Engineering (AI \& ML)}\\
 \textit{Vishwakarma Institute of Technology}\\
 Pune, India\\
 aksh.upase24@vit.edu}
 \linebreakand
 \IEEEauthorblockN{Prathamesh Upase}
-\IEEEauthorblockA{\textit{Computer Science Engineering (AI\&ML)}\\
+\IEEEauthorblockA{\textit{Computer Science \& Engineering (AI \& ML)}\\
 \textit{Vishwakarma Institute of Technology}\\
 Pune, India\\
 prathamesh.upase24@vit.edu}
 \and
 \IEEEauthorblockN{Om Tundurwar}
-\IEEEauthorblockA{\textit{Computer Science Engineering (AI\&ML)}\\
+\IEEEauthorblockA{\textit{Computer Science \& Engineering (AI \& ML)}\\
 \textit{Vishwakarma Institute of Technology}\\
 Pune, India\\
 om.tundurwar24@vit.edu}}
@@ -56,10 +56,11 @@ reconstructed frames, with 265.7 MB of supplied model dependencies accounted
 for separately from coding-payload curves. A 64-byte fitted RGB postfilter
 gains only 0.002--0.022 dB and lowers VMAF on four of five development clips.
 Successful audio-bearing references preserve identical decoded audio samples.
-The experiments show why correction gains over an unchanged base cannot
-establish a compression advantage. The prototype supports direct archive
-playback, while the combined target of at most 30\% storage, native geometry
-and source-equivalent visual quality remains open.
+Three silent 720p60 conversation sequences meet the numerical screen:
+Johnny and KristenAndSara at 20--30\% ceilings and \texttt{vidyo4} at 29.17\%
+with two-pass libaom AV1. Tested high-motion 1080p/4K and audio-bearing
+clips fall short. The prototype supports direct archive playback.
+Subjective equivalence and a repeatable neural advantage remain open.
 \end{abstract}
 \begin{IEEEkeywords}
 neural video compression, hybrid archives, rate--distortion evaluation,
@@ -73,11 +74,12 @@ reconstructed quality and decoding cost. The denominator matters too.
 Comparing against raw pixels answers a different question from replacing the
 compressed file that a user currently stores.
 
+Named after sinusoidal representation networks (SIRENs) \cite{siren},
 Siren-Zip targets a self-contained archive at most 30\% of the compressed
-source while retaining its audio and native-resolution visual quality. The
-experimental hybrid stores a conventional video base, copied audio, optional
-correction parameters and frame-selection information. Its player decodes the
-archive directly and optionally displays the recorded source alongside it.
+source while retaining audio and native-resolution visual quality. The
+experimental hybrid stores a conventional base, copied audio, optional
+correction parameters and frame-selection bits. The player decodes the
+archive directly and can display the source alongside it.
 
 The core question is whether a correction earns its storage allocation when
 a conventional encoder receives the same complete byte ceiling. We examine
@@ -93,12 +95,11 @@ decoded results. Together, they define a reproducible basis for assessing the
 current prototype and choosing subsequent improvements.
 
 \section{Related Work}
-NeRV represents a video through a network that maps a frame index to an entire
-RGB image \cite{nerv}. This distinction is relevant to Siren-Zip's earlier
-frame-based path. Producing a raster frame and resizing it does not establish
-reconstruction of unobserved native spatial detail. We compare outputs at
-their actual working resolution and separately after the documented
-enlargement to native geometry.
+NeRV maps frame indices to RGB images \cite{nerv}, HNeRV adds content-adaptive
+embeddings \cite{hnerv}, and HiNeRV uses hierarchical encodings for frames
+and patches \cite{hinerv}. We evaluate working-resolution output and its
+enlargement to native geometry separately, since resizing alone cannot
+establish recovery of native detail.
 
 NVRC studies compression of neural video representations through joint
 quantization and hierarchical parameter coding \cite{nvrc}. Its treatment of
@@ -181,8 +182,10 @@ The first hybrid profile uses a 960$\times$540 H.264 base, copied stereo
 48 kHz Opus, a small residual CNN and one enable bit per frame. Its network
 uses 32 feature channels, three residual blocks with depthwise and pointwise
 convolutions, and a bounded RGB correction. A zero-initialized output layer
-starts the model as an identity correction. The encoder fits the correction
-to decoded source and base frames.
+starts the model as an identity correction. Training uses six
+96$\times$96 source/base patch pairs per frame, Adam ($\mathrm{lr}=0.001$)
+and MSE for five epochs (0.0506 h in the timing run), with 25,842 bytes
+of compressed FP32 weights.
 
 For frame $t$, let $x_t$ be the decoded reference and $b_t$ the decoded base.
 An enhancement $f_\theta(b_t)$ is selected by a stored gate $g_t$. Reconstruction
@@ -255,7 +258,7 @@ compressed video and copied audio payloads remained unchanged.
 
 This contract covers the numerical conversion used for reconstruction and
 metrics. Display ICC conversion, HDR tone mapping and validation of arbitrary
-unlabelled inputs remain outside the supported profile. Historical
+unlabeled inputs remain outside the supported profile. Historical
 compatibility-RGB results are kept within their own protocol.
 
 \subsection{Player and Seeking}
@@ -282,13 +285,12 @@ or zero physical A/V drift.
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{player_comparison.jpg}
-\caption{Actual Siren-Zip last-frame comparison of the user-supplied Thor arrival excerpt
-from \emph{Avengers: Infinity War} (Marvel Studios, 2018). Left: source.
-Right: native 3840$\times$2160 AV1 reconstruction, 312 frames at
-24000/1001 fps. The complete 7,672,974-byte archive is 25.4540\% of the
-30,144,476-byte source and preserves decoded AAC samples: 39.94 dB RGB PSNR,
-89.90 VMAF. This NVENC demonstration is separate from the frozen benchmarks
-and uses no neural correction.}
+\caption{12 November 2026 NVENC demonstration, final frame of the Thor
+arrival excerpt from \emph{Avengers: Infinity War} (Marvel Studios, 2018).
+Left: source. Right: native 3840$\times$2160 AV1, 312 frames at 24000/1001 fps,
+with no neural correction. The 7,672,974-byte archive uses 25.45\% of the
+30,144,476-byte source, preserves decoded AAC and scores 39.94 dB RGB PSNR
+and 89.90 mean VMAF.}
 \label{fig:player-comparison}
 \end{figure*}
 
@@ -367,10 +369,10 @@ per-frame metric reproduction check.
 \section{Results}
 \subsection{Initial Hybrid and Reclaimed-Byte Controls}
 The hybrid demo occupies 2,272,045 bytes, or 27.8079\% of its compressed source.
-Its video remains at 960$\times$540 working resolution. Table~\ref{tab:mvp}
-separates the correction ablation from conventional encodes using the same
-whole-file ceiling. Native comparisons enlarge all 540p reconstructions by
-the same bilinear rule.
+Table~\ref{tab:mvp} compares the hybrid with H.264, HEVC and AV1 controls
+under the same whole-file ceiling. All were encoded at 960$\times$540
+and enlarged to 3840$\times$2160 using the same bilinear filter for native
+RGB PSNR.
 Figure~\ref{fig:archive-bytes} makes the complete-byte allocation explicit.
 
 \begin{figure}[!t]
@@ -519,85 +521,61 @@ gain need not improve a perceptual score. The results apply to this frozen
 linear filter, implementation and development set.
 
 \input{validation_results}
+
+\subsection{Equal-Budget Encoder Follow-Up}
+On silent 720p60 \texttt{vidyo4}, two-pass libaom AV1 used 2,344,511 bytes
+versus 2,347,324 for NVENC AV1 (29.17\% versus 29.20\% of the compressed
+WebM). Pooled RGB PSNR increased from 39.99 to 42.68 dB. Mean and
+fifth-percentile VMAF reached 96.15 and 95.33, versus 94.45 and 93.42.
+All 601 frames were audited and the source-free hash matched. The result
+passes the numerical screen. At 4K60, Boxing Practice used 1,484,483
+bytes (29.58\%) and improved mean VMAF from 64.37 to 89.79, below the screen.
+
 \input{player_results}
 
 \section{Resource Use, Sustainability and Ethics}
-The institutional EDI mapping is SDG 12, Responsible Consumption and Production,
-with the required attribute \emph{Sustainable Consumption}. Reducing stored
-bytes is one relevant resource measure. Its practical environmental effect
-depends on encoding work, decoding work, storage duration and access
-frequency. A smaller representation can require more energy to generate or
-play, so archive size cannot determine net energy benefit by itself.
+The ERI project's primary mapping is SDG 9, Industry, Innovation and
+Infrastructure (\emph{Innovation \& Infrastructure}, UN Target 9.5).
+SDG 12, Responsible Consumption and Production (\emph{Sustainable
+Consumption}), is secondary. The headless gated-CUDA run measured
+24.253 W mean GPU power over 24.445 s and 327 post-warmup frames,
+yielding an estimated 0.000164687 kWh for that GPU window. Peak PyTorch
+allocation was 264.93 MiB and peak sampled process working set was
+0.858 GB. GUI, audio and display are excluded. Whole-system and training
+energy remain unmeasured. Lifecycle impact also depends on storage
+duration and access frequency.
 
-The existing instrumented laptop evidence records a headless gated-CUDA decode
-window of 24.445 s over 327 post-warmup frames. It reports mean GPU device
-power of 24.253 W, an estimated 0.000164687 kWh for that sampled GPU window,
-peak PyTorch allocation of 264.93 MiB and a sampled process working set peak
-of 0.858 GB. The measurement excludes GUI, audio and display. Device power
-differs from total laptop power.
-
-A whole-system wall-energy measurement and measured training energy remain
-required for a system-level sustainability comparison. Project expenditure
-requires the group's actual bills or quotations. We keep those institutional
-evidence items separate from codec quality numbers, and do not infer a cost
-total from assumed equipment prices.
-
-The evaluation uses project-specific provenance records. Public sources retain
-their stated rights and attribution. Local movie content is not a substitute
-for a redistributable benchmark corpus. A participant viewing exercise
-requires appropriate consent and recorded conditions. The current numerical
-study does not include a completed blinded subjective experiment.
-
-Safety and integrity checks cover tampered payloads, malformed members,
-oversized model tensors, invalid frame metadata and unsupported color inputs.
-Model data uses bounded numerical representations. Format validation covers
-the supported profiles. The institutional form additionally calls for
-evidence attachments, an actual-system resource table, a plagiarism report,
-any applicable consent or permissions and the guide's review and signature.
+Siren-Zip is MIT-licensed, and open-source software license fees totaled
+zero. Development used an existing laptop whose estimated value is
+recorded in the institutional form. We retain provenance and usage
+terms, use public Xiph material for the shared demo and credit the
+local film excerpt. Integrity tests cover tampered payloads, malformed
+members, oversized tensors, invalid frame metadata and unsupported
+color inputs. Institutional similarity verification and participant
+viewing approvals are outside this technical evaluation.
 
 \balance
 \section{Limitations and Reproducibility}
-The evaluated compressed sources are short and acquisition-dependent.
-Development clips guided component decisions. The two added conversation
-sources broaden source coverage, but provide limited content diversity and
-require an explicit color interpretation. Raw-reference smoke results and
-compressed-source storage ratios answer different questions. Reported quality
-ranges should not be generalized to arbitrary content or durations.
+The short SDR sources are acquisition-dependent. The two Xiph conversation
+clips use a declared BT.709 interpretation, and the original CNN uses
+lower-resolution compatibility RGB. HLG, Dolby Vision, multitrack spatial
+audio, arbitrary VFR and mobile 4K60 await validation.
 
-The original CNN demo uses lower working resolution and a compatibility RGB
-contract. Native version-3 references correct that contract but do not refit
-the historical model automatically. Correction experiments are separated by
-their actual numerical conversion paths. The project has no validated HLG,
-Dolby Vision, multitrack spatial audio, arbitrary VFR or mobile 4K60 profile.
-
-Runtime measurements have distinct scopes. Sequential decoder timing
-excludes presentation; Qt session timing includes application work but does
-not measure monitor scanout; audio-player position is an estimate rather than
-a physical output clock. Single-run results retain operating-system cache,
-thermal and background-load limitations. Stronger claims require repeated
-conditions and additional hardware.
-
-The repository retains frozen protocols, acquisition and dependency hashes,
-encoder commands, incomplete and failed attempts, frame CSVs, reconstructed
-RGB/YUV hashes and metric logs. Successful audio-bearing references verify
-complete decoded sample identity. Resume checks protect completed results
-against changed artifacts. Figures derive from saved measurements and
-achieved byte counts rather than requested bitrates.
+Decoder timings exclude presentation. Qt counts frame submissions and
+estimates the audio clock. Physical A/V timing, run-to-run variation
+and cross-device behavior need separate tests. The repository retains
+protocols, source and dependency hashes, encoder commands, per-frame logs,
+reconstruction hashes and failed attempts. Resume checks verify artifacts.
 
 \section{Conclusion}
-Siren-Zip provides a reproducible experimental archive and comparison workflow
-for studying neural correction under complete storage budgets. Its local
-hybrid demo preserves audio and reduces file size, while reclaimed-byte
-conventional controls provide better measured native quality. The native
-four-budget study, dependency-accounted neural reference and unsuccessful
-correction screens identify concrete limits of the current architecture.
-
-The 30\% target with native geometry and source-equivalent visual quality
-remains an open objective. The immediate deliverables are a verifiable
-prototype, a measured evaluation and a demonstration whose claims agree with
-its implementation. Further compression research should promote a component
-only after its gain survives complete-byte accounting, independent source
-evaluation and decoder-cost measurement.
+Siren-Zip provides a reproducible offline archive and comparison workflow.
+At a shared byte ceiling, conventional AV1 improves on the tested hybrid.
+Three silent 720p60 conversation sequences pass the numerical screen:
+Johnny and KristenAndSara at 20--30\% ceilings, and \texttt{vidyo4} at
+29.17\% with two-pass libaom. Tested high-motion 1080p/4K and audio-bearing
+clips fall short. Subjective equivalence and a repeatable neural advantage
+require further evaluation on unused clips with complete-byte and
+playback-cost accounting.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
